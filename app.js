@@ -4029,6 +4029,54 @@ const completed =
 
 let dragState = null;
 
+/*
+  Số người dùng nhập là số THỰC TẾ: giữ nguyên tick và giờ,
+  xếp lại xe tính từ xe đầu tiên của lot này.
+*/
+function setLotTotal(lot, newTotal){
+  const log = state.entryLog;
+  const start = log.findIndex(e => e && !e.empty && e.lotId === lot.id);
+  lot.originalQty = newTotal;
+  if(start < 0) return;
+
+  const slots = [];
+  for(let i=start; i<log.length; i++){
+    if(log[i] && !log[i].empty) slots.push(i);
+  }
+  const ids = Array(newTotal).fill(lot.id)
+    .concat(slots.map(i=>log[i].lotId).filter(id=>id!==lot.id))
+    .slice(0, slots.length);
+
+  const used = rebuildConsumedMapFromLog(log.slice(0,start));
+  ids.forEach(id => used[id] = (used[id]||0) + 1);
+  while(ids.length < slots.length){
+    const next = nextAvailableLot(state.lots, used);
+    if(!next) break;
+    ids.push(next.id);
+    used[next.id] = (used[next.id]||0) + 1;
+  }
+
+  const byId = new Map(state.lots.map(l=>[l.id,l]));
+  slots.forEach((i,n)=>{
+    const l = byId.get(ids[n]);
+    if(l){
+      log[i] = Object.assign({}, log[i], {lotId:l.id, code:l.code, model:l.model, spec:l.spec});
+    } else if(ids[n] === undefined){
+      log[i] = Object.assign({}, log[i], {lotId:null, code:null, model:null, spec:null,
+        unitIndex:null, totalQty:null, exitTime:null, empty:true});
+    }
+  });
+
+  const count = {};
+  log.forEach(e=>{
+    if(!e || e.empty) return;
+    e.unitIndex = count[e.lotId] = (count[e.lotId]||0) + 1;
+    const l = byId.get(e.lotId);
+    if(l) e.totalQty = l.originalQty;
+  });
+  state.consumedMap = count;
+}
+
 function renderQueueTable(){
 
   const tbody = $("#queueTbody");
@@ -4038,14 +4086,18 @@ function renderQueueTable(){
   const consumedMap =
     getActiveConsumedMap();
 
+  const cap = capacity(state.config);
+  const onLine = new Set(
+    getActiveEntryLog()
+      .filter(e => e && !e.empty && e.tick + cap > state.currentTick)
+      .map(e => e.lotId)
+  );
   const remaining =
     state.lots.filter(
-      l =>
-        (
-          l.originalQty -
-          (consumedMap[l.id] || 0)
-        ) > 0
+      l => l.originalQty - (consumedMap[l.id] || 0) > 0 || onLine.has(l.id)
     );
+  const qtyHead = tbody.closest && tbody.closest("table")?.querySelectorAll("th")[5];
+  if(qtyHead) qtyHead.textContent = "Tổng SL";
   if(!remaining.length){
     tbody.innerHTML = `<tr><td colspan="8" style="font-family:var(--font-sans); color:var(--text-dim); text-align:center; padding:22px;">Hàng đợi trống — nhập lot từ Excel/CSV hoặc thêm thủ công.</td></tr>`;
     return;
@@ -4054,7 +4106,7 @@ function renderQueueTable(){
     const consumed = consumedMap[lot.id]||0;
     const remQty = lot.originalQty - consumed;
     const tr = document.createElement("tr");
-    tr.draggable = canModifyQueue();
+    tr.draggable = canModifyQueue() && remQty > 0;
     tr.dataset.id = lot.id;
     tr.innerHTML = `
       <td class="col-drag"><span class="drag-handle">☰</span></td>
@@ -4062,7 +4114,7 @@ function renderQueueTable(){
       <td>${swatch(lot.code)}${escapeHtml(lot.code)}</td>
       <td>${escapeHtml(lot.model)}</td>
       <td>${escapeHtml(lot.spec)}</td>
-      <td><input type="number" class="qty-input" min="0" value="${remQty}" data-id="${lot.id}" ${canModifyQueue()?"":"disabled"}></td>
+      <td><input type="number" class="qty-input" min="0" value="${lot.originalQty}" data-id="${lot.id}" ${canModifyQueue()?"":"disabled"}> <small>còn ${Math.max(0,remQty)}</small></td>
       <td>${consumed}</td>
       <td><button class="row-btn" data-del="${lot.id}" title="Xoá phần còn lại" ${canModifyQueue()?"":"disabled"}>✕</button></td>
     `;
@@ -4074,11 +4126,17 @@ function renderQueueTable(){
       const id = Number(inp.dataset.id);
       const lot = state.lots.find(l=>l.id===id);
       if(!lot) return;
-      const consumed = consumedMap[id]||0;
-      const newRem = Math.max(0, parseInt(inp.value,10)||0);
-      lot.originalQty = consumed + newRem;
-      toast(`Đã cập nhật số lượng còn lại của lot ${escapeHtml(lot.code)}`);
+      const value = parseInt(inp.value,10);
+      const consumed = state.consumedMap[id]||0;
+      inp.blur();
+      if(!canModifyQueue() || !(value >= 0)){ renderAll(); return; }
+      if(consumed > 0 && !confirm(`Lot ${lot.code}: đặt tổng số xe thực tế là ${value}? Các xe phía sau trong lịch sử sẽ được xếp lại.`)){
+        renderAll(); return;
+      }
+      setLotTotal(lot, value);
+      recompute();
       renderAll(); saveState();
+      toast(`Đã cập nhật lot ${lot.code}: ${value} xe.`);
     });
   });
   tbody.querySelectorAll("[data-del]").forEach(btn=>{
@@ -4090,7 +4148,7 @@ function renderQueueTable(){
       if(consumed===0){
         state.lots = state.lots.filter(l=>l.id!==id);
       } else {
-        lot.originalQty = consumed;
+        setLotTotal(lot, consumed);
       }
       toast(`Đã xoá phần còn lại của lot ${escapeHtml(lot.code)}`);
       renderAll(); saveState();
