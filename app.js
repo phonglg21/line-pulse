@@ -423,6 +423,52 @@ window.LP.login = async (email, password) => {
   if(error){ console.error("Đăng nhập lỗi:", error.message); return; }
   location.reload();
 };
+// Gõ "admin" trên web = tài khoản Supabase có email dưới đây.
+const ADMIN_EMAIL = "admin@linepulse.local";
+
+function ensureLoginUI(){
+  const timebar = document.querySelector(".timebar");
+  if(!timebar || $("#authBtn")) return;
+
+  const btn = document.createElement("button");
+  btn.id = "authBtn";
+  btn.type = "button";
+  btn.textContent = canEdit ? "Đăng xuất (admin)" : "🔒 Đăng nhập";
+  timebar.appendChild(btn);
+
+  if(canEdit){
+    btn.addEventListener("click", ()=>window.LP.logout());
+    return;
+  }
+
+  const box = document.createElement("dialog");
+  box.innerHTML = `
+    <form style="display:flex;flex-direction:column;gap:8px;min-width:220px">
+      <b>Đăng nhập quản trị</b>
+      <input name="user" placeholder="Tài khoản" autocomplete="username" required>
+      <input name="pass" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
+      <div class="auth-error" style="color:#e2564f"></div>
+      <button type="submit">Đăng nhập</button>
+      <button type="button" class="auth-cancel">Huỷ</button>
+    </form>`;
+  document.body.appendChild(box);
+
+  btn.addEventListener("click", ()=>box.showModal());
+  box.querySelector(".auth-cancel").addEventListener("click", ()=>box.close());
+  box.querySelector("form").addEventListener("submit", async e=>{
+    e.preventDefault();
+    const user = box.querySelector('[name="user"]').value.trim();
+    const pass = box.querySelector('[name="pass"]').value;
+    const email = user.toLowerCase() === "admin" ? ADMIN_EMAIL : user;
+    const { error } = await supabaseClient.auth.signInWithPassword({email, password:pass});
+    if(error){
+      box.querySelector(".auth-error").textContent = "Đăng nhập không được: " + error.message;
+      return;
+    }
+    location.reload();
+  });
+}
+
 window.LP.logout = async () => {
   await supabaseClient.auth.signOut();
   location.reload();
@@ -4882,6 +4928,7 @@ function downloadTemplate(){
 async function init(){
 
   await initAuth();
+  ensureLoginUI();
   await loadState();
 
   if(!canEdit){
