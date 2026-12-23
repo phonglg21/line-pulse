@@ -4353,6 +4353,67 @@ function ensureActualUI(){
   q('[data-act="reset"]').addEventListener("click", ()=>apply(null));
 }
 
+const GUIDE = [
+  ["Xem chuyền (mọi người)", [
+    "Sơ đồ chuyền: vị trí xe ở Trim, Chassis, Final. Mỗi màu là một lot.",
+    "Cột bên phải: xe đang vào, dự kiến vào và ra hôm nay, xe đã hoàn thành.",
+    "Nhật ký sản xuất: giờ vào và giờ dự kiến ra của từng xe."
+  ]],
+  ["Mô phỏng", [
+    "Dùng ▶, tốc độ, tua nhanh hoặc Đặt giờ rồi Áp dụng để xem trước.",
+    "Mô phỏng không sửa lịch sử thực tế. Xong thì chuyển về Thời gian thực."
+  ]],
+  ["Đăng nhập (người quản lý)", [
+    "Bấm 🔒 Đăng nhập. Chỉ người đăng nhập mới sửa được dữ liệu.",
+    "Chỉ mở một tab đăng nhập để tránh ghi đè lẫn nhau."
+  ]],
+  ["Nhập dữ liệu", [
+    "📅 Nhập KHSX: file Excel có ngày, Working Hours và sản lượng. Nhập tháng sau trước khi hết tháng.",
+    "⇪ Nhập lot: chọn file, chọn đúng cột (hoặc hàng), rồi Nhập vào hàng đợi.",
+    "⚙ Cấu hình: sức chứa, ca làm, giờ nghỉ, ngày nghỉ. Lưu xong nhấn F5."
+  ]],
+  ["Hàng đợi lot", [
+    "Kéo thả ☰ để đổi thứ tự các lot chưa vào hết.",
+    "Sửa Tổng SL rồi nhấn Enter để cắt hoặc bù xe. Lot đã vào chuyền sẽ được xếp lại lịch sử.",
+    "+ Thêm lot: chèn đầu hàng đợi sẽ chen ngang lot đang chạy.",
+    "Lot đã vào hết được ẩn, bấm Lot đã vào hết để xem và sửa."
+  ]],
+  ["Sản lượng thực tế", [
+    "Bấm ✎ Sản lượng thực tế, chọn ngày, nhập số xe, Áp dụng.",
+    "Nên nhập khi đã chốt sản lượng. Về đúng KHSX để huỷ điều chỉnh."
+  ]],
+  ["Giờ làm việc", [
+    "Không ngày nào chạy quá 19:00. Ngày 10,5h chạy từ 07:00 đến 19:00.",
+    "Ngày không có KHSX hoặc ngày nghỉ thì không có xe vào chuyền."
+  ]]
+];
+
+function ensureGuideUI(){
+  const timebar = document.querySelector(".timebar");
+  if(!timebar || $("#guideBtn")?.dataset.ready) return;
+
+  const btn = document.createElement("button");
+  btn.id = "guideBtn";
+  btn.type = "button";
+  btn.className = "btn btn--ghost";
+  btn.dataset.ready = "1";
+  btn.textContent = "❓ Hướng dẫn";
+  timebar.appendChild(btn);
+
+  const box = document.createElement("dialog");
+  box.style.cssText = "max-width:640px;width:90vw;max-height:85vh;overflow:auto;background:#1b1f27;color:#e6e8ee;border:1px solid #3a4150;border-radius:10px;padding:20px;line-height:1.6";
+  box.innerHTML =
+    "<h3>Hướng dẫn sử dụng</h3>" +
+    GUIDE.map(([title,items]) =>
+      `<h4 style="margin:14px 0 4px">${title}</h4><ul style="padding-left:20px;margin:0">${items.map(i=>`<li>${i}</li>`).join("")}</ul>`
+    ).join("") +
+    `<p><button type="button" class="btn btn--accent">Đóng</button></p>`;
+  document.body.appendChild(box);
+
+  btn.addEventListener("click", ()=>box.showModal());
+  box.querySelector("button").addEventListener("click", ()=>box.close());
+}
+
 let showDoneLots = false;
 
 function ensureDoneButton(doneCount){
@@ -5288,6 +5349,7 @@ async function init(){
   await initAuth();
   ensureLoginUI();
   ensureActualUI();
+  ensureGuideUI();
   await loadState();
   refreshFutureExits();
 
