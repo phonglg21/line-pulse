@@ -1056,15 +1056,29 @@ function getDayProductionWindow(date, config){
       });
     }
 
-    // Ngày 10,5h: chốt kết thúc 19:00, giờ làm = 12h trừ các giờ nghỉ.
-    const end =
-      isLongDay
-        ? dateAtTime(date, "19:00")
-        : computePlannedShiftEnd(start, hours, rawBreaks);
+    // Gộp các giờ nghỉ trùng nhau để không bị trừ 2 lần.
+    const breaks = [];
+    rawBreaks
+      .filter(b => b.end > b.start)
+      .sort((x,y) => x.start - y.start)
+      .forEach(b => {
+        const last = breaks[breaks.length-1];
+        if(last && b.start <= last.end){
+          if(b.end > last.end) last.end = b.end;
+        }else{
+          breaks.push({start:b.start, end:b.end});
+        }
+      });
+
+    // Không ngày nào chạy quá 19:00. Ngày 10,5h chốt đúng 19:00.
+    const latestEnd = dateAtTime(date, "19:00");
+    let end = computePlannedShiftEnd(start, hours, breaks);
+    const capped = isLongDay || end > latestEnd;
+    if(capped) end = latestEnd;
 
     const workSeconds =
-      isLongDay
-        ? rawBreaks.reduce(
+      capped
+        ? breaks.reduce(
             (sec,b) => sec - Math.max(0, Math.min(b.end,end) - Math.max(b.start,start)) / 1000,
             (end - start) / 1000
           )
@@ -1084,7 +1098,7 @@ return {
   end,
 
   breaks:
-    rawBreaks.filter(b =>
+    breaks.filter(b =>
       b.end > start &&
       b.start < end
     ),
