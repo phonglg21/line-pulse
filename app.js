@@ -4072,11 +4072,60 @@ function summarizeByExitToday(entries, predicate){
   return Array.from(map.values());
 }
 
+function renderTodayInput(projected, now){
+  const anchorEl = $("#todayForecast");
+  if(!anchorEl || !anchorEl.parentNode) return;
+
+  let box = $("#todayInput");
+  if(!box || !box.dataset.ready){
+    const head = document.createElement("div");
+    head.className = "panel-head panel-head--tight";
+    head.innerHTML = "<h2>Dự kiến vào chuyền hôm nay</h2>";
+    box = document.createElement("div");
+    box.id = "todayInput";
+    box.className = "forecast-list";
+    box.dataset.ready = "1";
+    // Đặt ngay trên mục "Dự kiến ra chuyền hôm nay".
+    const before = anchorEl.previousElementSibling || anchorEl;
+    anchorEl.parentNode.insertBefore(head, before);
+    anchorEl.parentNode.insertBefore(box, before);
+  }
+
+  const lots = new Map();
+  let total = 0, entered = 0, empty = 0;
+  projected.forEach(e=>{
+    if(!e || !sameCalendarDate(new Date(e.entryTime), now)) return;
+    if(e.empty){ empty++; return; }
+    if(!lots.has(e.lotId)) lots.set(e.lotId, {code:e.code, first:e.entryTime, last:e.entryTime, count:0});
+    const o = lots.get(e.lotId);
+    o.last = e.entryTime;
+    o.count++;
+    total++;
+    if(e.tick <= state.currentTick) entered++;
+  });
+
+  const row = (lot, time, qty) =>
+    `<div class="forecast-row"><span class="lot">${lot}</span><span class="time">${time}</span><span class="qty">${qty}</span></div>`;
+
+  let html = Array.from(lots.values())
+    .map(o => row(
+      swatch(o.code) + escapeHtml(o.code),
+      `${fmtTime(o.first)}–${fmtTime(o.last)}`,
+      `${o.count} xe`
+    ))
+    .join("");
+
+  if(total) html += row("Tổng", `đã vào ${entered}`, `${total} xe`);
+  if(empty) html += `<div class="empty-note">Thiếu lot cho ${empty} xe — cần nhập thêm vào hàng đợi.</div>`;
+  box.innerHTML = html || `<div class="empty-note">Hôm nay chưa có xe dự kiến vào chuyền.</div>`;
+}
+
 function renderForecasts(){
   const now = new Date(state.simTime);
   const cap = capacity(state.config);
 
   const projected = projectEndOfDay();
+  renderTodayInput(projected, now);
   const forecast = summarizeByExitToday(projected, e=> sameCalendarDate(new Date(e.exitTime), now));
   const forecastEl = $("#todayForecast");
   forecastEl.innerHTML = "";
