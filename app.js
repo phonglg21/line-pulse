@@ -482,6 +482,66 @@ function canModifyQueue(){
   return canEdit && isRealtimeMode();
 }
 
+/*
+  Lưu gọn lịch sử lên máy chủ. Trong app vẫn dùng entryLog đầy đủ.
+  Xe thường: [giờ vào (ms), thời gian trên chuyền (ms), lotId]
+  Ô trống:   [giờ vào (ms)]
+  Dòng nào không dựng lại được y hệt thì giữ nguyên.
+*/
+function unpackEntry(p, i, lotById){
+  if(!Array.isArray(p)) return p;
+  const [inMs, dur, lotId, unitIndex] = p;
+  const entryTime = new Date(inMs).toISOString();
+  if(p.length === 1){
+    return { tick:i+1, entryTime, exitTime:null, lotId:null, code:null,
+      model:null, spec:null, unitIndex:null, totalQty:null, empty:true };
+  }
+  const lot = lotById.get(lotId) || {};
+  return { tick:i+1, entryTime, exitTime:new Date(inMs+dur).toISOString(),
+    lotId, code:lot.code, model:lot.model, spec:lot.spec,
+    unitIndex, totalQty:lot.originalQty, empty:false };
+}
+
+function unpackLog(packed, lots){
+  const lotById = new Map(lots.map(l=>[l.id,l]));
+  const count = {};
+  return packed.map((p,i)=>{
+    if(Array.isArray(p) && p.length > 1){
+      const n = count[p[2]] = (count[p[2]] || 0) + 1;
+      return unpackEntry([p[0],p[1],p[2],n], i, lotById);
+    }
+    if(p && !Array.isArray(p) && !p.empty) count[p.lotId] = (count[p.lotId] || 0) + 1;
+    return unpackEntry(p, i, lotById);
+  });
+}
+
+function packState(source){
+  const lotById = new Map(source.lots.map(l=>[l.id,l]));
+  const count = {};
+  const same = (a,b) => {
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every(k => a[k] === b[k]);
+  };
+  const packedLog = source.entryLog.map((e,i)=>{
+    const inMs = Date.parse(e.entryTime);
+    if(!Number.isFinite(inMs)) return e;
+    let p;
+    let n;
+    if(e.empty){
+      p = [inMs];
+    }else{
+      n = count[e.lotId] = (count[e.lotId] || 0) + 1;
+      p = [inMs, Date.parse(e.exitTime) - inMs, e.lotId];
+      if(!Number.isFinite(p[1])) return e;
+    }
+    const back = unpackEntry(e.empty ? p : p.concat(n), i, lotById);
+    return same(e, back) ? p : e;
+  });
+  return Object.assign({}, source, { entryLog:[], packedLog });
+}
+
+window.LP.storedKB = () => JSON.stringify(packState(state)).length / 1024;
+
 function normalizeState(parsed){
   if(!parsed) return;
 
@@ -495,6 +555,10 @@ function normalizeState(parsed){
   state.lots = Array.isArray(parsed.lots) ? parsed.lots : [];
   state.consumedMap = parsed.consumedMap || {};
   state.entryLog = Array.isArray(parsed.entryLog) ? parsed.entryLog : [];
+  if(Array.isArray(parsed.packedLog)){
+    state.entryLog = unpackLog(parsed.packedLog, state.lots);
+  }
+  delete state.packedLog;
   state.lotColors = parsed.lotColors || {};
   state.lotColorCounter = Number(parsed.lotColorCounter || 0);
   state.nextId = Number(parsed.nextId || 1);
@@ -526,7 +590,7 @@ async function saveState(){
     const { error } = await supabaseClient
       .from("line_state")
       .update({
-        state: state,
+        state: packState(state),
         updated_at: new Date().toISOString()
       })
       .eq("id", "main");
@@ -631,18 +695,28 @@ function setupRealtime(){
         filter: "id=eq.main"
       },
 
-      payload => {
+      async payload => {
 
         console.log(
           "LINE PULSE — nhận dữ liệu mới từ Supabase"
         );
 
-        if(!payload.new || !payload.new.state){
-          return;
-        }
+
 
         // Máy chủ là nơi ghi duy nhất: bỏ qua bản echo cũ của chính mình.
         if(canEdit) return;
+
+        // Bản ghi quá lớn thì Supabase không gửi kèm state: tự tải lại.
+        let incoming = payload.new && payload.new.state;
+        if(!incoming){
+          const { data } = await supabaseClient
+            .from("line_state")
+            .select("state")
+            .eq("id", "main")
+            .single();
+          incoming = data && data.state;
+        }
+        if(!incoming) return;
 
         loadingFromSupabase = true;
 
@@ -652,7 +726,7 @@ function setupRealtime(){
           const localSimTime = state.simTime;
           const localLastTimeSync = state.lastTimeSync;
 
-          normalizeState(payload.new.state);
+          normalizeState(incoming);
           dayIndexReset();
 
           state.timeMode = localMode;
