@@ -559,6 +559,7 @@ function normalizeState(parsed){
     state.entryLog = unpackLog(parsed.packedLog, state.lots);
   }
   delete state.packedLog;
+  state.dayActuals = parsed.dayActuals || {};
   state.lotColors = parsed.lotColors || {};
   state.lotColorCounter = Number(parsed.lotColorCounter || 0);
   state.nextId = Number(parsed.nextId || 1);
@@ -874,6 +875,10 @@ function plannedQty(date){
   if(!day){
     return null;
   }
+
+  // Sản lượng thực tế đã nhập được ưu tiên hơn KHSX.
+  const actual = state.dayActuals && state.dayActuals[fmtYMD(date)];
+  if(Number.isFinite(actual)) return actual;
 
   return Math.max(
     0,
@@ -4239,6 +4244,115 @@ function refreshFutureExits(){
   });
 }
 
+/*
+  Đặt sản lượng thực tế cho 1 ngày (qty = null: quay về KHSX).
+  Thứ tự xe giữ nguyên, chỉ tính lại giờ từ ngày đó trở đi.
+  Thiếu xe thì lấy thêm từ hàng đợi, dư thì trả về hàng đợi.
+*/
+function setDayActual(ymd, qty){
+  if(!canModifyQueue()) return "Cần đăng nhập admin và ở chế độ Thời gian thực.";
+  if(!ymd) return "Chưa chọn ngày.";
+  if(qty !== null && !(Number.isInteger(qty) && qty >= 0)) return "Số xe không hợp lệ.";
+
+  const date = new Date(`${ymd}T12:00:00`);
+  const window_ = getDayProductionWindow(date, state.config);
+  if(!window_.planned || !(window_.workSeconds > 0))
+    return "Ngày này không có giờ làm trong KHSX (hoặc là ngày nghỉ).";
+  if(ymd < state.config.lineStartDate) return "Ngày này trước ngày bắt đầu chuyền.";
+
+  state.dayActuals = state.dayActuals || {};
+  if(qty === null) delete state.dayActuals[ymd];
+  else state.dayActuals[ymd] = qty;
+  dayIndexReset();
+
+  const anchor = getAnchor(state.config);
+  const day = dayIndexFindForDate(date, anchor, state.config);
+  const cap = capacity(state.config);
+  if(day){
+    const first = Math.max(0, day.cumBefore - cap);
+    for(let i=first; i<state.entryLog.length; i++){
+      const e = state.entryLog[i];
+      if(!e) continue;
+      if(i >= day.cumBefore){
+        const t = computeEntryTimeForTick(i+1, anchor, state.config);
+        if(t) e.entryTime = t.toISOString();
+      }
+      if(!e.empty){
+        const x = computeEntryTimeForTick(i+1+cap, anchor, state.config);
+        if(x) e.exitTime = x.toISOString();
+      }
+    }
+  }
+
+  recompute();
+  renderAll();
+  saveState();
+  return null;
+}
+window.LP.setDayActual = setDayActual;
+
+function ensureActualUI(){
+  const timebar = document.querySelector(".timebar");
+  if(!canEdit || !timebar || $("#actualBtn")?.dataset.ready) return;
+
+  const btn = document.createElement("button");
+  btn.id = "actualBtn";
+  btn.type = "button";
+  btn.className = "btn btn--ghost";
+  btn.dataset.ready = "1";
+  btn.textContent = "✎ Sản lượng thực tế";
+  timebar.appendChild(btn);
+
+  const box = document.createElement("dialog");
+  box.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:260px">
+      <b>Sản lượng thực tế theo ngày</b>
+      <label>Ngày <input type="date" name="day"></label>
+      <label>Số xe thực tế <input type="number" name="qty" min="0" step="1"></label>
+      <div class="actual-info"></div>
+      <button type="button" data-act="apply">Áp dụng</button>
+      <button type="button" data-act="reset">Về đúng KHSX</button>
+      <button type="button" data-act="close">Đóng</button>
+      <div class="actual-list"></div>
+    </div>`;
+  document.body.appendChild(box);
+
+  const q = sel => box.querySelector(sel);
+  const planOf = ymd => getPlanDay(new Date(`${ymd}T12:00:00`));
+  const show = message => {
+    const ymd = q('[name="day"]').value;
+    const plan = planOf(ymd);
+    const actual = (state.dayActuals || {})[ymd];
+    q('[name="qty"]').value = actual ?? (plan ? plan.plannedQty : "");
+    q(".actual-info").textContent =
+      message || (plan ? `KHSX: ${plan.plannedQty} xe` : "Chưa có KHSX cho ngày này.");
+    q(".actual-list").innerHTML = Object.entries(state.dayActuals || {})
+      .sort().reverse().slice(0,10)
+      .map(([d,n]) => `<div>${escapeHtml(d)}: ${escapeHtml(n)} xe (KHSX ${escapeHtml(planOf(d)?.plannedQty ?? "—")})</div>`)
+      .join("");
+  };
+
+  btn.addEventListener("click", ()=>{
+    q('[name="day"]').value = fmtYMD(new Date());
+    show();
+    box.showModal();
+  });
+  q('[name="day"]').addEventListener("change", ()=>show());
+  q('[data-act="close"]').addEventListener("click", ()=>box.close());
+  const apply = qty => {
+    const ymd = q('[name="day"]').value;
+    const label = qty === null ? "về đúng KHSX" : `thành ${qty} xe`;
+    if(!confirm(`Đặt sản lượng ngày ${ymd} ${label}? Giờ vào/ra từ ngày này sẽ được tính lại.`)) return;
+    const error = setDayActual(ymd, qty);
+    show(error || "Đã cập nhật.");
+  };
+  q('[data-act="apply"]').addEventListener("click", ()=>{
+    const value = q('[name="qty"]').value;
+    apply(value === "" ? NaN : Number(value));
+  });
+  q('[data-act="reset"]').addEventListener("click", ()=>apply(null));
+}
+
 let showDoneLots = false;
 
 function ensureDoneButton(doneCount){
@@ -5173,6 +5287,7 @@ async function init(){
 
   await initAuth();
   ensureLoginUI();
+  ensureActualUI();
   await loadState();
   refreshFutureExits();
 
