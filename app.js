@@ -834,7 +834,8 @@ function taktForDate(date){
     qty > 0
   ){
 
-    return (hours * 3600) / qty;
+    // Nhịp xe theo thời gian làm thực tế của ca (ngày 10,5h là 10h20).
+    return getDayProductionWindow(date, state.config).workSeconds / qty;
 
   }
 
@@ -982,8 +983,12 @@ function computePlannedShiftEnd(start, hours, breaks){
 
 function getDayProductionWindow(date, config){
 
+  // Ngày KHSX 10,5h làm từ 07:00 đến 19:00.
+  const isLongDay =
+    Math.abs((plannedHours(date) || 0) - 10.5) < 1e-9;
+
   const start =
-    dateAtTime(date, config.shiftStart);
+    dateAtTime(date, isLongDay ? "07:00" : config.shiftStart);
 
   if((config.holidays || []).includes(fmtYMD(date))){
     return { start, end:start, breaks:[], workSeconds:0, planned:false };
@@ -1051,12 +1056,19 @@ function getDayProductionWindow(date, config){
       });
     }
 
+    // Ngày 10,5h: chốt kết thúc 19:00, giờ làm = 12h trừ các giờ nghỉ.
     const end =
-      computePlannedShiftEnd(
-        start,
-        hours,
-        rawBreaks
-      );
+      isLongDay
+        ? dateAtTime(date, "19:00")
+        : computePlannedShiftEnd(start, hours, rawBreaks);
+
+    const workSeconds =
+      isLongDay
+        ? rawBreaks.reduce(
+            (sec,b) => sec - Math.max(0, Math.min(b.end,end) - Math.max(b.start,start)) / 1000,
+            (end - start) / 1000
+          )
+        : hours * 3600;
 
 return {
 
@@ -1077,8 +1089,7 @@ return {
       b.start < end
     ),
 
-  workSeconds:
-    hours * 3600,
+  workSeconds,
 
   planned:true
 
@@ -1699,9 +1710,11 @@ function dateFromElapsedWorkSeconds(
 
 function getAnchor(config){
 
-  return new Date(
-    `${config.lineStartDate}T${config.shiftStart}:00`
-  );
+  // Giờ bắt đầu ca thực của ngày đầu (có thể là 07:00).
+  return getDayProductionWindow(
+    new Date(`${config.lineStartDate}T12:00:00`),
+    config
+  ).start;
 }
 
 
@@ -2048,7 +2061,7 @@ function computeCurrentTick(){
       let dayTicks =
         Math.floor(
           workSeconds /
-          taktForDate(now)
+          taktForDate(now) + 1e-6
         );
 
       const qty =
@@ -4077,6 +4090,36 @@ function setLotTotal(lot, newTotal){
   state.consumedMap = count;
 }
 
+// Tính lại giờ ra của các xe chưa ra chuyền theo ca làm mới nhất.
+function refreshFutureExits(){
+  const now = Date.now();
+  const anchor = getAnchor(state.config);
+  const cap = capacity(state.config);
+  state.entryLog.forEach(e=>{
+    if(!e || e.empty || !(new Date(e.exitTime).getTime() > now)) return;
+    const t = computeEntryTimeForTick(e.tick + cap, anchor, state.config);
+    if(t) e.exitTime = t.toISOString();
+  });
+}
+
+let showDoneLots = false;
+
+function ensureDoneButton(doneCount){
+  const actions = document.querySelector(".queue-actions");
+  if(!actions) return;
+  let btn = $("#btnShowDone");
+  if(!btn || !btn.dataset.ready){
+    btn = document.createElement("button");
+    btn.id = "btnShowDone";
+    btn.type = "button";
+    btn.className = "btn btn--ghost btn--sm";
+    btn.dataset.ready = "1";
+    btn.addEventListener("click", ()=>{ showDoneLots = !showDoneLots; renderQueueTable(); });
+    actions.insertBefore(btn, actions.firstChild);
+  }
+  btn.textContent = showDoneLots ? "← Về hàng đợi" : `Lot đã vào hết (${doneCount})`;
+}
+
 function renderQueueTable(){
 
   const tbody = $("#queueTbody");
@@ -4086,20 +4129,26 @@ function renderQueueTable(){
   const consumedMap =
     getActiveConsumedMap();
 
-  const cap = capacity(state.config);
-  const onLine = new Set(
-    getActiveEntryLog()
-      .filter(e => e && !e.empty && e.tick + cap > state.currentTick)
-      .map(e => e.lotId)
-  );
-  const remaining =
-    state.lots.filter(
-      l => l.originalQty - (consumedMap[l.id] || 0) > 0 || onLine.has(l.id)
-    );
+  const isDone = l => l.originalQty - (consumedMap[l.id] || 0) <= 0;
+  const done = state.lots.filter(l => isDone(l) && consumedMap[l.id] > 0);
+  ensureDoneButton(done.length);
+
+  // Mặc định: dòng đầu là lot đang vào chuyền.
+  // Xem lại: lot vừa xong nằm trên cùng.
+  let remaining;
+  if(showDoneLots){
+    const lastTick = {};
+    getActiveEntryLog().forEach(e=>{
+      if(e && !e.empty) lastTick[e.lotId] = e.tick;
+    });
+    remaining = done.sort((x,y)=>(lastTick[y.id]||0) - (lastTick[x.id]||0));
+  }else{
+    remaining = state.lots.filter(l => !isDone(l));
+  }
   const qtyHead = tbody.closest && tbody.closest("table")?.querySelectorAll("th")[5];
   if(qtyHead) qtyHead.textContent = "Tổng SL";
   if(!remaining.length){
-    tbody.innerHTML = `<tr><td colspan="8" style="font-family:var(--font-sans); color:var(--text-dim); text-align:center; padding:22px;">Hàng đợi trống — nhập lot từ Excel/CSV hoặc thêm thủ công.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="font-family:var(--font-sans); color:var(--text-dim); text-align:center; padding:22px;">${showDoneLots ? "Chưa có lot nào vào hết chuyền." : "Hàng đợi trống — nhập lot từ Excel/CSV hoặc thêm thủ công."}</td></tr>`;
     return;
   }
   remaining.forEach((lot, idx)=>{
@@ -4116,7 +4165,7 @@ function renderQueueTable(){
       <td>${escapeHtml(lot.spec)}</td>
       <td><input type="number" class="qty-input" min="0" value="${lot.originalQty}" data-id="${lot.id}" ${canModifyQueue()?"":"disabled"}> <small>còn ${Math.max(0,remQty)}</small></td>
       <td>${consumed}</td>
-      <td><button class="row-btn" data-del="${lot.id}" title="Xoá phần còn lại" ${canModifyQueue()?"":"disabled"}>✕</button></td>
+      <td><button class="row-btn" data-del="${lot.id}" title="Xoá phần còn lại" ${canModifyQueue() && remQty > 0 ?"":"disabled"}>✕</button></td>
     `;
     tbody.appendChild(tr);
   });
@@ -4988,6 +5037,7 @@ async function init(){
   await initAuth();
   ensureLoginUI();
   await loadState();
+  refreshFutureExits();
 
   if(!canEdit){
     let mode = null;
