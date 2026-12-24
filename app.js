@@ -3943,8 +3943,8 @@ function cellHtml(car, newestCar, oldestCar){
   const classes = ["ld-cell","filled"];
   if(car===newestCar) classes.push("just-entered");
   if(car===oldestCar) classes.push("about-to-exit");
-  return `<div class="${classes.join(" ")}" style="background:linear-gradient(180deg, ${color}, ${darken(color,55)})">
-    <div class="cell-tip">${escapeHtml(car.code)} <small>${escapeHtml(car.model)} ${escapeHtml(car.spec)} · xe ${car.unitIndex}/${car.totalQty}</small></div>
+  return `<div class="${classes.join(" ")}" style="--c:${color};--c2:${darken(color,55)}">
+    <div class="cell-tip">${escapeHtml(car.code)} <small>${escapeHtml(car.model)} ${escapeHtml(car.spec)} · xe ${car.unitIndex}/${car.totalQty}${car.exitTime ? " · ra " + fmtTime(car.exitTime) : ""}</small></div>
   </div>`;
 }
 function hArrowSvg(dir){
@@ -3984,7 +3984,12 @@ function renderLineDiagram(){
   const finalDisplay = finalSlice.slice();                 // trái = vừa nhận từ Chassis 2, phải = sắp hoàn thành
 
   const countFilled = arr => arr.filter(x=>x && !x.empty).length;
-  const cellsHtml = arr => arr.map(car=>cellHtml(car, newestCar, oldestCar)).join("");
+  const cellsHtml = arr => arr.map((car,i)=>{
+    const html = cellHtml(car, newestCar, oldestCar);
+    // Ghi mã lot trên đầu xe đầu tiên của mỗi nhóm.
+    const first = car && !car.empty && !(arr[i-1] && arr[i-1].code === car.code);
+    return first ? html.replace("<div ", `<div data-lot="${escapeHtml(car.code)}" `) : html;
+  }).join("");
 
   const wrap = $("#zoneTracks");
   wrap.innerHTML = `
@@ -4079,6 +4084,16 @@ function summarizeByExitToday(entries, predicate){
 }
 
 const UI_CSS = `
+.ld-cells{gap:14px 2px;padding-top:14px}
+.ld-cell{width:21px;height:18px}
+.ld-cell.filled{box-shadow:none;background:none}
+.ld-cell.filled::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--c),var(--c2));
+  -webkit-mask:var(--car) center/contain no-repeat;mask:var(--car) center/contain no-repeat}
+.ld-cell.just-entered{box-shadow:0 0 0 2px #fff,0 0 10px 2px rgba(255,255,255,.55)}
+.ld-cell.about-to-exit{box-shadow:0 0 0 2px var(--good)}
+.ld-cell[data-lot]::after{content:attr(data-lot);position:absolute;left:0;bottom:calc(100% + 1px);font:600 10px var(--font-mono);color:var(--text-mid);white-space:nowrap}
+:root{--car:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18'%3E%3Cpath d='M5 3h11l4 5 3 1v6h-2.5a3 3 0 0 0-6 0h-5a3 3 0 0 0-6 0H1V9l1.5-.5z'/%3E%3Ccircle cx='6.500' cy='15' r='2.500'/%3E%3Ccircle cx='17.500' cy='15' r='2.500'/%3E%3C/svg%3E")}
+body:not(.sim-open):not(.sim-on) .sim-part{display:none !important}
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 16px 0}
 .kpi{background:var(--bg-panel);border:1px solid var(--hairline);border-radius:var(--radius-l);padding:14px 18px}
 .kpi span{display:block;color:var(--text-dim);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
@@ -4120,6 +4135,13 @@ function ensureDashboardUI(){
     b.addEventListener("click", onClick);
     parent.appendChild(b);
   };
+  // Gom nút tua giờ, đặt giờ vào nút "Mô phỏng".
+  const parts = [$("#playPauseBtn"), document.querySelector(".speed-select"),
+    document.querySelector("[data-jump]")?.closest(".timebar-group"),
+    $("#setTimeInput")?.closest(".timebar-group")];
+  parts.forEach(el => el && el.classList && el.classList.add("sim-part"));
+  addButton("simBtn", "⏱ Mô phỏng ▾", timebar, ()=>document.body.classList.toggle("sim-open"));
+
   addButton("tvBtn", "🖥 Chế độ TV", timebar, ()=>setTv(true));
   addButton("tvExit", "✕ Thoát TV", document.body, ()=>setTv(false));
   // Nhấn Esc thoát toàn màn hình thì thoát luôn chế độ TV.
@@ -4129,6 +4151,9 @@ function ensureDashboardUI(){
 }
 
 function renderKpis(projected, now){
+  // Đang ở chế độ mô phỏng thì luôn hiện các nút điều khiển.
+  document.body?.classList?.toggle("sim-on", !isRealtimeMode());
+
   const row = $("#kpiRow");
   if(!row || !row.dataset.ready) return;
 
