@@ -4389,6 +4389,20 @@ const GUIDE = [
   ]]
 ];
 
+// Ảnh động cạnh tiêu đề (file car_line.gif nằm cùng thư mục index.html).
+function ensureBrandGif(){
+  const brand = document.querySelector(".brand");
+  if(!brand || $("#brandGif")?.dataset.ready) return;
+  const img = document.createElement("img");
+  img.id = "brandGif";
+  img.dataset.ready = "1";
+  img.src = "car_line.gif";
+  img.alt = "";
+  img.style.cssText = "height:44px;width:auto;max-width:100%;margin-left:14px;border-radius:6px";
+  img.onerror = () => img.remove();
+  brand.appendChild(img);
+}
+
 function ensureGuideUI(){
   const timebar = document.querySelector(".timebar");
   if(!timebar || $("#guideBtn")?.dataset.ready) return;
@@ -5415,6 +5429,7 @@ function downloadTemplate(){
    --------------------------------------------------------- */
 async function init(){
 
+  ensureBrandGif();
   await initAuth();
   ensureLoginUI();
   ensureActualUI();
