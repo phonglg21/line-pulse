@@ -432,6 +432,7 @@ function ensureLoginUI(){
 
   const btn = document.createElement("button");
   btn.id = "authBtn";
+  btn.className = "btn btn--ghost";
   btn.type = "button";
   btn.textContent = canEdit ? "Đăng xuất (admin)" : "🔒 Đăng nhập";
   timebar.appendChild(btn);
@@ -4077,6 +4078,78 @@ function summarizeByExitToday(entries, predicate){
   return Array.from(map.values());
 }
 
+const UI_CSS = `
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 16px 0}
+.kpi{background:var(--bg-panel);border:1px solid var(--hairline);border-radius:var(--radius-l);padding:14px 18px}
+.kpi span{display:block;color:var(--text-dim);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.kpi b{font:700 34px var(--font-mono);color:var(--text-hi)}
+.kpi--in b{color:var(--warn)} .kpi--out b{color:var(--good)}
+.kpi-bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--bg-raised);overflow:hidden}
+.kpi-bar i{display:block;height:100%;background:var(--warn);transition:width .6s}
+#tvBtn{margin-left:auto}
+#tvExit{display:none;position:fixed;right:12px;bottom:12px;z-index:50}
+body.tv .timebar, body.tv .topbar-actions, body.tv .panel--queue, body.tv .panel--log{display:none}
+body.tv #tvExit{display:block;opacity:.5}
+body.tv .kpi b{font-size:56px}
+@media (max-width:700px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+`;
+
+function ensureDashboardUI(){
+  const main = document.querySelector(".main-grid");
+  const timebar = document.querySelector(".timebar");
+  if(!main || !main.parentNode || !timebar || $("#kpiRow")?.dataset.ready) return;
+
+  const style = document.createElement("style");
+  style.textContent = UI_CSS;
+  document.body.appendChild(style);
+
+  const row = document.createElement("section");
+  row.id = "kpiRow";
+  row.className = "kpi-row";
+  row.dataset.ready = "1";
+  main.parentNode.insertBefore(row, main);
+
+  const setTv = on => {
+    document.body.classList.toggle("tv", on);
+    if(on) document.documentElement.requestFullscreen?.().catch(()=>{});
+    else if(document.fullscreenElement) document.exitFullscreen();
+  };
+  const addButton = (id, text, parent, onClick) => {
+    const b = document.createElement("button");
+    b.id = id; b.type = "button"; b.className = "btn btn--ghost"; b.textContent = text;
+    b.addEventListener("click", onClick);
+    parent.appendChild(b);
+  };
+  addButton("tvBtn", "🖥 Chế độ TV", timebar, ()=>setTv(true));
+  addButton("tvExit", "✕ Thoát TV", document.body, ()=>setTv(false));
+  // Nhấn Esc thoát toàn màn hình thì thoát luôn chế độ TV.
+  document.addEventListener("fullscreenchange", ()=>{
+    if(!document.fullscreenElement) document.body.classList.remove("tv");
+  });
+}
+
+function renderKpis(projected, now){
+  const row = $("#kpiRow");
+  if(!row || !row.dataset.ready) return;
+
+  const today = projected.filter(e => e && !e.empty && sameCalendarDate(new Date(e.entryTime), now));
+  const total = today.length;
+  const entered = today.filter(e => e.tick <= state.currentTick).length;
+  const exited = getActiveEntryLog().filter(e =>
+    e && !e.empty && e.exitTime &&
+    new Date(e.exitTime) <= now && sameCalendarDate(new Date(e.exitTime), now)
+  ).length;
+  const percent = total ? Math.round(entered * 100 / total) : 0;
+  const card = (cls, label, value) => `<div class="kpi ${cls}"><span>${label}</span><b>${value}</b></div>`;
+
+  row.innerHTML =
+    card("", "Dự kiến vào hôm nay", total) +
+    card("kpi--in", `Đã vào (${percent}%)`, entered) +
+    card("", "Còn lại", total - entered) +
+    card("kpi--out", "Đã ra hôm nay", exited) +
+    `<div class="kpi-bar"><i style="width:${percent}%"></i></div>`;
+}
+
 function renderTodayInput(projected, now){
   const anchorEl = $("#todayForecast");
   if(!anchorEl || !anchorEl.parentNode) return;
@@ -4131,6 +4204,7 @@ function renderForecasts(){
 
   const projected = projectEndOfDay();
   renderTodayInput(projected, now);
+  renderKpis(projected, now);
   const forecast = summarizeByExitToday(projected, e=> sameCalendarDate(new Date(e.exitTime), now));
   const forecastEl = $("#todayForecast");
   forecastEl.innerHTML = "";
@@ -5419,6 +5493,7 @@ async function init(){
   ensureLoginUI();
   ensureActualUI();
   ensureGuideUI();
+  ensureDashboardUI();
   await loadState();
   refreshFutureExits();
 
