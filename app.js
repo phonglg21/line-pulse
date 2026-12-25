@@ -4084,16 +4084,6 @@ function summarizeByExitToday(entries, predicate){
 }
 
 const UI_CSS = `
-.ld-box{min-height:140px;padding:14px 16px 16px}
-.ld-box-head{margin-bottom:12px}
-.ld-box-head b{font-size:14px}
-.ld-box-head span{font-size:13px}
-.ld-cells{flex-wrap:nowrap;gap:3px;padding-top:18px}
-.ld-cell{flex:1 1 0;min-width:0;max-width:26px;height:28px;border-radius:4px}
-.ld-cell.filled{background:linear-gradient(180deg,var(--c),var(--c2))}
-.ld-cell.just-entered{box-shadow:0 0 0 2px #fff,0 0 10px 2px rgba(255,255,255,.55)}
-.ld-cell.about-to-exit{box-shadow:0 0 0 2px var(--good)}
-.ld-cell[data-lot]::after{content:attr(data-lot);position:absolute;left:0;bottom:calc(100% + 3px);font:600 12px var(--font-mono);color:var(--text-mid);white-space:nowrap}
 body:not(.sim-open):not(.sim-on) .sim-part{display:none !important}
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 16px 0}
 .kpi{background:var(--bg-panel);border:1px solid var(--hairline);border-radius:var(--radius-m);padding:8px 14px}
