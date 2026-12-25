@@ -562,6 +562,7 @@ function normalizeState(parsed){
   delete state.packedLog;
   state.dayActuals = parsed.dayActuals || {};
   state.notice = parsed.notice || "";
+  state.theme = parsed.theme || "auto";
   state.lotColors = parsed.lotColors || {};
   state.lotColorCounter = Number(parsed.lotColorCounter || 0);
   state.nextId = Number(parsed.nextId || 1);
@@ -4091,6 +4092,31 @@ body:not(.sim-open):not(.sim-on) .sim-part{display:none !important}
 @keyframes notice-blink{50%{background:#d9483b;color:#fff}}
 @media (prefers-reduced-motion:reduce){.notice-bar{animation:none}}
 body.tv .notice-bar{font-size:30px}
+body[data-theme="noel"] .topbar{border-top:5px solid;border-image:repeating-linear-gradient(90deg,#c62f3b 0 24px,#2e8b57 24px 48px) 5;background:linear-gradient(90deg,#3a1518,#12291f)}
+body[data-theme="newyear"] .topbar{border-top:5px solid;border-image:linear-gradient(90deg,#f2b705,#ff6b6b,#f2b705) 5;background:linear-gradient(90deg,#1b1440,#3a2a0c)}
+#themeFx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+#themeFx i{position:absolute;top:-24px;font-style:normal;color:#fff;opacity:.55;animation:theme-fall linear infinite}
+@keyframes theme-fall{to{transform:translateY(105vh) rotate(360deg)}}
+.fx-lights{position:absolute;top:5px;left:0;right:0;display:flex;justify-content:space-around;border-top:1px solid #56606e}
+.fx-lights b{width:9px;height:13px;border-radius:50%;background:#ff5a5f;color:#ff5a5f;box-shadow:0 0 9px 2px;animation:fx-twinkle 2s ease-in-out infinite}
+.fx-lights b:nth-child(4n+2){background:#ffd23f;color:#ffd23f}
+.fx-lights b:nth-child(4n+3){background:#3ddc84;color:#3ddc84}
+.fx-lights b:nth-child(4n){background:#4ea8ff;color:#4ea8ff}
+@keyframes fx-twinkle{50%{opacity:.35}}
+.fx-corner{position:absolute;font-size:64px;opacity:.9}
+.fx-corner--0{left:10px;bottom:8px}
+.fx-corner--1{right:14px;bottom:52px}
+.fx-corner--0{font-size:96px}
+.fx-corner--2{left:112px;bottom:6px;font-size:40px}
+.fx-santa{position:absolute;top:64px;left:0;display:flex;font-size:34px;white-space:nowrap;animation:fx-fly 22s linear infinite}
+.fx-santa span{display:inline-block;transform:scaleX(-1)}
+@keyframes fx-fly{0%{transform:translate(-220px,20px)}50%{transform:translate(50vw,-10px)}100%{transform:translate(105vw,20px)}}
+.fx-burst{position:absolute}
+.fx-burst u{position:absolute;width:4px;height:14px;border-radius:2px;background:currentColor;box-shadow:0 0 8px currentColor;opacity:0;animation:fx-boom 3s ease-out infinite}
+@keyframes fx-boom{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.3)}10%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:rotate(var(--a)) translateY(-90px) scale(1)}}
+@media (max-width:700px){.fx-corner{display:none}}
+body.tv #themeFx{display:none}
+@media (prefers-reduced-motion:reduce){#themeFx{display:none}}
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 16px 0}
 .kpi{background:var(--bg-panel);border:1px solid var(--hairline);border-radius:var(--radius-m);padding:8px 14px}
 .kpi span{display:block;color:var(--text-dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
@@ -4185,6 +4211,112 @@ function ensureNoticeUI(){
   timebar.appendChild(btn);
 }
 
+// Chủ đề theo dịp. Ngày dạng "MM-DD".
+const THEMES = {
+  noel:    { icon:"🎄", flake:"❄", from:"12-20", to:"12-26", corners:["🎄","⛄","🎁"], text:"Giáng sinh an lành" },
+  newyear: { icon:"🎆", flake:"", from:"12-30", to:"01-03", corners:["🧨","🥂","🎉"], text:"Chúc mừng năm mới" }
+};
+let shownTheme = null;
+
+function themeForDate(date){
+  const md = fmtYMD(date).slice(5);
+  return Object.keys(THEMES).find(key=>{
+    const t = THEMES[key];
+    return t.from <= t.to ? (md >= t.from && md <= t.to) : (md >= t.from || md <= t.to);
+  }) || "off";
+}
+
+function renderTheme(){
+  const body = document.body;
+  if(!body || !body.dataset || !body.appendChild) return;
+  const choice = state.theme || "auto";
+  const key = choice === "auto" ? themeForDate(new Date()) : choice;
+  if(key === shownTheme) return;
+  shownTheme = key;
+
+  const theme = THEMES[key];
+  body.dataset.theme = theme ? key : "";
+  const mark = document.querySelector(".brand-mark");
+  if(mark) mark.textContent = theme ? theme.icon : "◈";
+  const sub = document.querySelector(".brand-sub");
+  if(sub) sub.textContent = theme ? `BY PHONGLG · ${theme.text}` : "BY PHONGLG";
+
+  $("#themeFx")?.remove?.();
+  if(!theme) return;
+  const fx = document.createElement("div");
+  fx.id = "themeFx";
+  for(let i=0;theme.flake && i<18;i++){
+    const f = document.createElement("i");
+    f.textContent = theme.flake;
+    f.style.cssText = `left:${(i*5.6+2)%100}%;animation-duration:${9+(i*7)%8}s;animation-delay:-${(i*13)%11}s;font-size:${10+(i*5)%9}px`;
+    fx.appendChild(f);
+  }
+  // Dây đèn dưới thanh tiêu đề và hình ở góc màn hình.
+  const lights = document.createElement("div");
+  lights.className = "fx-lights";
+  lights.textContent = "";
+  for(let i=0;key==="noel" && i<36;i++){
+    const bulb = document.createElement("b");
+    bulb.style.animationDelay = `-${(i%4)*0.5}s`;
+    lights.appendChild(bulb);
+  }
+  if(key==="noel"){
+    fx.appendChild(lights);
+    // Ông già Noel cưỡi xe tuần lộc bay ngang.
+    const santa = document.createElement("div");
+    santa.className = "fx-santa";
+    ["🎅","🛷","🦌","🦌","🦌"].forEach(icon=>{
+      const part = document.createElement("span");
+      part.textContent = icon;
+      santa.appendChild(part);
+    });
+    fx.appendChild(santa);
+  }else{
+    // Pháo hoa: mỗi chùm là 14 tia sáng toả ra.
+    const colors = ["#ffd23f","#ff5a5f","#4ea8ff","#3ddc84","#d77bff","#ff9f43"];
+    [[12,22],[34,12],[66,18],[88,28],[8,62],[92,66]].forEach(([x,y],n)=>{
+      const burst = document.createElement("div");
+      burst.className = "fx-burst";
+      burst.style.cssText = `left:${x}%;top:${y}%;color:${colors[n]}`;
+      for(let i=0;i<14;i++){
+        const ray = document.createElement("u");
+        ray.style.cssText = `--a:${i*360/14}deg;animation-delay:${n*0.5}s`;
+        burst.appendChild(ray);
+      }
+      fx.appendChild(burst);
+    });
+  }
+  theme.corners.forEach((icon,i)=>{
+    const c = document.createElement("span");
+    c.className = "fx-corner fx-corner--" + i;
+    c.textContent = icon;
+    fx.appendChild(c);
+  });
+  body.appendChild(fx);
+}
+
+function ensureThemeUI(){
+  const timebar = document.querySelector(".timebar");
+  if(!canEdit || !timebar || $("#themeSelect")?.dataset.ready) return;
+  const select = document.createElement("select");
+  select.id = "themeSelect";
+  select.className = "btn btn--ghost";
+  select.dataset.ready = "1";
+  [["auto","🎨 Chủ đề: tự động"],["off","Giao diện thường"],["noel","🎄 Giáng sinh"],["newyear","🎆 Năm mới"]]
+    .forEach(([value,label])=>{
+      const o = document.createElement("option");
+      o.value = value; o.textContent = label;
+      select.appendChild(o);
+    });
+  select.value = state.theme || "auto";
+  select.addEventListener("change", ()=>{
+    state.theme = select.value;
+    renderTheme();
+    saveState();
+  });
+  timebar.appendChild(select);
+}
+
 function renderKpis(projected, now){
   // Đang ở chế độ mô phỏng thì luôn hiện các nút điều khiển.
   document.body?.classList?.toggle("sim-on", !isRealtimeMode());
@@ -4266,6 +4398,7 @@ function renderForecasts(){
   renderTodayInput(projected, now);
   renderKpis(projected, now);
   renderNotice();
+  renderTheme();
   const forecast = summarizeByExitToday(projected, e=> sameCalendarDate(new Date(e.exitTime), now));
   const forecastEl = $("#todayForecast");
   forecastEl.innerHTML = "";
@@ -5556,6 +5689,7 @@ async function init(){
   ensureGuideUI();
   ensureDashboardUI();
   ensureNoticeUI();
+  ensureThemeUI();
   await loadState();
   refreshFutureExits();
 
