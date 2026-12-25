@@ -4094,8 +4094,8 @@ body:not(.sim-open):not(.sim-on) .sim-part{display:none !important}
 body.tv .notice-bar{font-size:30px}
 body[data-theme="noel"] .topbar{border-top:5px solid;border-image:repeating-linear-gradient(90deg,#c62f3b 0 24px,#2e8b57 24px 48px) 5;background:linear-gradient(90deg,#3a1518,#12291f)}
 body[data-theme="newyear"] .topbar{border-top:5px solid;border-image:linear-gradient(90deg,#f2b705,#d62828,#f2b705) 5;background:linear-gradient(90deg,#7c1113,#a3191c,#7c1113)}
-@media (min-width:1100px){body[data-theme="newyear"] .app{padding-left:56px;padding-right:56px}}
-.fx-couplet{position:absolute;top:150px;width:46px;padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:6px;background:#b3161b;border:2px solid #f2c14e;border-radius:4px;color:#ffd86b;font:700 17px serif;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+@media (min-width:1100px){body[data-theme="newyear"] .app{padding-left:68px;padding-right:68px}}
+.fx-couplet{position:absolute;top:150px;width:58px;min-height:380px;padding:18px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-around;background:#b3161b;border:2px solid #f2c14e;border-radius:4px;color:#ffd86b;font:700 24px/1.6 'Charmonman',cursive;box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .fx-couplet--left{left:5px}
 .fx-couplet--right{right:5px}
 @media (max-width:1099px){.fx-couplet{display:none}}
@@ -4262,6 +4262,14 @@ function blossomBranch(petal, center){
 }
 
 function addTetDecor(fx){
+  // Font thư pháp (có tiếng Việt), chỉ tải khi dùng chủ đề Tết.
+  if(!$("#tetFont")?.href){
+    const link = document.createElement("link");
+    link.id = "tetFont";
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=Charmonman:wght@700&display=swap";
+    document.body.appendChild(link);
+  }
   const add = (cls, html) => {
     const el = document.createElement("div");
     el.className = cls;
@@ -4269,8 +4277,8 @@ function addTetDecor(fx){
     fx.appendChild(el);
   };
   const couplet = text => text.split(" ").map(w=>`<span>${w}</span>`).join("");
-  add("fx-couplet fx-couplet--left", couplet("Tết đến xe ra rộn tiếng cười"));
-  add("fx-couplet fx-couplet--right", couplet("Xuân sang chuyền chạy đều tay thợ"));
+  add("fx-couplet fx-couplet--left", couplet("Cung Chúc Tân Xuân"));
+  add("fx-couplet fx-couplet--right", couplet("Vạn Sự Như Ý"));
   add("fx-branch fx-branch--dao", blossomBranch("#ff8fb1","#ffd23f"));
   add("fx-branch fx-branch--mai", blossomBranch("#ffd21f","#c9621a"));
   add("fx-banhchung fx-banhchung--1", "");
