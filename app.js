@@ -4093,7 +4093,26 @@ body:not(.sim-open):not(.sim-on) .sim-part{display:none !important}
 @media (prefers-reduced-motion:reduce){.notice-bar{animation:none}}
 body.tv .notice-bar{font-size:30px}
 body[data-theme="noel"] .topbar{border-top:5px solid;border-image:repeating-linear-gradient(90deg,#c62f3b 0 24px,#2e8b57 24px 48px) 5;background:linear-gradient(90deg,#3a1518,#12291f)}
-body[data-theme="newyear"] .topbar{border-top:5px solid;border-image:linear-gradient(90deg,#f2b705,#ff6b6b,#f2b705) 5;background:linear-gradient(90deg,#1b1440,#3a2a0c)}
+body[data-theme="newyear"] .topbar{border-top:5px solid;border-image:linear-gradient(90deg,#f2b705,#d62828,#f2b705) 5;background:linear-gradient(90deg,#7c1113,#a3191c,#7c1113)}
+@media (min-width:1100px){body[data-theme="newyear"] .app{padding-left:56px;padding-right:56px}}
+.fx-couplet{position:absolute;top:150px;width:46px;padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:6px;background:#b3161b;border:2px solid #f2c14e;border-radius:4px;color:#ffd86b;font:700 17px serif;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.fx-couplet--left{left:5px}
+.fx-couplet--right{right:5px}
+@media (max-width:1099px){.fx-couplet{display:none}}
+.fx-branch{position:absolute;bottom:0;line-height:0}
+.fx-branch--dao{left:0}
+.fx-branch--mai{right:0;transform:scaleX(-1)}
+.fx-banhchung{position:absolute;bottom:10px;width:46px;height:46px;border-radius:5px;background:linear-gradient(135deg,#4c8c3a,#24551f);box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.fx-banhchung::before,.fx-banhchung::after{content:"";position:absolute;background:#e8d28a}
+.fx-banhchung::before{left:0;right:0;top:21px;height:4px}
+.fx-banhchung::after{top:0;bottom:0;left:21px;width:4px}
+.fx-banhchung--1{left:120px}
+.fx-banhchung--2{left:150px;transform:rotate(12deg)}
+.fx-lixi{position:absolute;right:130px;bottom:6px;font-size:40px}
+.fx-lixi span{display:inline-block}
+.fx-lixi span:nth-child(1){transform:rotate(-18deg)}
+.fx-lixi span:nth-child(3){transform:rotate(18deg)}
+@media (max-width:700px){.fx-branch,.fx-banhchung,.fx-lixi{display:none}}
 #themeFx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
 #themeFx i{position:absolute;top:-24px;font-style:normal;color:#fff;opacity:.55;animation:theme-fall linear infinite}
 @keyframes theme-fall{to{transform:translateY(105vh) rotate(360deg)}}
@@ -4214,16 +4233,49 @@ function ensureNoticeUI(){
 // Chủ đề theo dịp. Ngày dạng "MM-DD".
 const THEMES = {
   noel:    { icon:"🎄", flake:"❄", from:"12-20", to:"12-26", corners:["🎄","⛄","🎁"], text:"Giáng sinh an lành" },
-  newyear: { icon:"🎆", flake:"", from:"12-30", to:"01-03", corners:["🧨","🥂","🎉"], text:"Chúc mừng năm mới" }
+  newyear: { icon:"🧧", flake:"🌸", text:"Cung chúc tân xuân", corners:[] }
 };
+// Mùng 1 Tết âm lịch. Chủ đề hiện từ 7 ngày trước đến 8 ngày sau.
+const TET_DAYS = ["2027-02-06","2028-01-26","2029-02-13","2030-02-02"];
 let shownTheme = null;
 
 function themeForDate(date){
-  const md = fmtYMD(date).slice(5);
-  return Object.keys(THEMES).find(key=>{
-    const t = THEMES[key];
-    return t.from <= t.to ? (md >= t.from && md <= t.to) : (md >= t.from || md <= t.to);
-  }) || "off";
+  const ymd = fmtYMD(date);
+  const day = Date.parse(ymd);
+  const nearTet = TET_DAYS.some(tet=>{
+    const diff = (day - Date.parse(tet)) / 86400000;
+    return diff >= -7 && diff <= 8;
+  });
+  if(nearTet) return "newyear";
+  const md = ymd.slice(5);
+  return md >= THEMES.noel.from && md <= THEMES.noel.to ? "noel" : "off";
+}
+
+// Cành hoa vẽ bằng SVG (đào hồng, mai vàng).
+function blossomBranch(petal, center){
+  const flowers = [[20,150,1],[48,122,.8],[40,96,1.1],[78,88,.9],[96,54,1],[70,48,.7],[128,40,.85],[118,76,.7],[150,18,.7]];
+  const flower = ([x,y,k]) =>
+    `<g transform="translate(${x} ${y}) scale(${k})">` +
+    [0,72,144,216,288].map(a=>`<ellipse cy="-8" rx="6" ry="8" fill="${petal}" transform="rotate(${a})"/>`).join("") +
+    `<circle r="4" fill="${center}"/></g>`;
+  return `<svg viewBox="0 0 170 190" width="170" height="190"><path d="M0 190C30 150 30 120 60 100S110 60 160 12M44 116C30 104 40 98 38 92M84 80C110 84 112 78 122 76M70 92C68 66 66 60 68 46" fill="none" stroke="#7a4a2b" stroke-width="5" stroke-linecap="round"/>${flowers.map(flower).join("")}</svg>`;
+}
+
+function addTetDecor(fx){
+  const add = (cls, html) => {
+    const el = document.createElement("div");
+    el.className = cls;
+    el.innerHTML = html;
+    fx.appendChild(el);
+  };
+  const couplet = text => text.split(" ").map(w=>`<span>${w}</span>`).join("");
+  add("fx-couplet fx-couplet--left", couplet("Tết đến xe ra rộn tiếng cười"));
+  add("fx-couplet fx-couplet--right", couplet("Xuân sang chuyền chạy đều tay thợ"));
+  add("fx-branch fx-branch--dao", blossomBranch("#ff8fb1","#ffd23f"));
+  add("fx-branch fx-branch--mai", blossomBranch("#ffd21f","#c9621a"));
+  add("fx-banhchung fx-banhchung--1", "");
+  add("fx-banhchung fx-banhchung--2", "");
+  add("fx-lixi", "<span>🧧</span><span>🧧</span><span>🧧</span>");
 }
 
 function renderTheme(){
@@ -4285,6 +4337,7 @@ function renderTheme(){
       }
       fx.appendChild(burst);
     });
+    addTetDecor(fx);
   }
   theme.corners.forEach((icon,i)=>{
     const c = document.createElement("span");
@@ -4302,7 +4355,7 @@ function ensureThemeUI(){
   select.id = "themeSelect";
   select.className = "btn btn--ghost";
   select.dataset.ready = "1";
-  [["auto","🎨 Chủ đề: tự động"],["off","Giao diện thường"],["noel","🎄 Giáng sinh"],["newyear","🎆 Năm mới"]]
+  [["auto","🎨 Chủ đề: tự động"],["off","Giao diện thường"],["noel","🎄 Giáng sinh"],["newyear","🧧 Tết cổ truyền"]]
     .forEach(([value,label])=>{
       const o = document.createElement("option");
       o.value = value; o.textContent = label;
