@@ -561,6 +561,7 @@ function normalizeState(parsed){
   }
   delete state.packedLog;
   state.dayActuals = parsed.dayActuals || {};
+  state.notice = parsed.notice || "";
   state.lotColors = parsed.lotColors || {};
   state.lotColorCounter = Number(parsed.lotColorCounter || 0);
   state.nextId = Number(parsed.nextId || 1);
@@ -4085,6 +4086,11 @@ function summarizeByExitToday(entries, predicate){
 
 const UI_CSS = `
 body:not(.sim-open):not(.sim-on) .sim-part{display:none !important}
+.notice-bar{position:sticky;top:0;z-index:40;padding:10px 16px;text-align:center;font-weight:700;font-size:18px;background:var(--warn);color:#141414;animation:notice-blink 1.2s ease-in-out infinite}
+.notice-bar[hidden]{display:none}
+@keyframes notice-blink{50%{background:#d9483b;color:#fff}}
+@media (prefers-reduced-motion:reduce){.notice-bar{animation:none}}
+body.tv .notice-bar{font-size:30px}
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 16px 0}
 .kpi{background:var(--bg-panel);border:1px solid var(--hairline);border-radius:var(--radius-m);padding:8px 14px}
 .kpi span{display:block;color:var(--text-dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
@@ -4139,6 +4145,44 @@ function ensureDashboardUI(){
   document.addEventListener("fullscreenchange", ()=>{
     if(!document.fullscreenElement) document.body.classList.remove("tv");
   });
+}
+
+// Thanh thông báo: admin soạn, mọi máy cùng thấy. Để trống thì ẩn.
+function renderNotice(){
+  const bar = $("#noticeBar");
+  if(!bar || !bar.dataset.ready) return;
+  const text = state.notice || "";
+  if(bar.textContent !== text) bar.textContent = text;
+  bar.hidden = !text;
+}
+
+function ensureNoticeUI(){
+  const app = document.querySelector(".app");
+  const timebar = document.querySelector(".timebar");
+  if(!app || !timebar || $("#noticeBar")?.dataset.ready) return;
+
+  const bar = document.createElement("div");
+  bar.id = "noticeBar";
+  bar.className = "notice-bar";
+  bar.dataset.ready = "1";
+  bar.setAttribute("role", "alert");
+  bar.hidden = true;
+  app.insertBefore(bar, app.firstChild);
+
+  if(!canEdit) return;
+  const btn = document.createElement("button");
+  btn.id = "noticeBtn";
+  btn.type = "button";
+  btn.className = "btn btn--ghost";
+  btn.textContent = "📢 Thông báo";
+  btn.addEventListener("click", ()=>{
+    const text = prompt("Nội dung thông báo (để trống để tắt):", state.notice || "");
+    if(text === null) return;
+    state.notice = text.trim().slice(0,200);
+    renderNotice();
+    saveState();
+  });
+  timebar.appendChild(btn);
 }
 
 function renderKpis(projected, now){
@@ -4221,6 +4265,7 @@ function renderForecasts(){
   const projected = projectEndOfDay();
   renderTodayInput(projected, now);
   renderKpis(projected, now);
+  renderNotice();
   const forecast = summarizeByExitToday(projected, e=> sameCalendarDate(new Date(e.exitTime), now));
   const forecastEl = $("#todayForecast");
   forecastEl.innerHTML = "";
@@ -5510,6 +5555,7 @@ async function init(){
   ensureActualUI();
   ensureGuideUI();
   ensureDashboardUI();
+  ensureNoticeUI();
   await loadState();
   refreshFutureExits();
 
