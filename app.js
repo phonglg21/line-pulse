@@ -4134,6 +4134,11 @@ body[data-theme="newyear"] .topbar{border-top:5px solid;border-image:linear-grad
 .fx-burst u{position:absolute;width:4px;height:14px;border-radius:2px;background:currentColor;box-shadow:0 0 8px currentColor;opacity:0;animation:fx-boom 3s ease-out infinite}
 @keyframes fx-boom{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.3)}10%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:rotate(var(--a)) translateY(-90px) scale(1)}}
 @media (max-width:700px){.fx-corner{display:none}}
+.fx-art{position:absolute;bottom:0;line-height:0}
+.fx-art--left{left:0}
+.fx-art--right{right:0}
+@media (max-width:1100px){.fx-art svg{width:110px;height:auto}}
+@media (max-width:700px){.fx-art{display:none}}
 body.tv #themeFx{display:none}
 @media (prefers-reduced-motion:reduce){#themeFx{display:none}}
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 16px 0}
@@ -4232,7 +4237,7 @@ function ensureNoticeUI(){
 
 // Chủ đề theo dịp. Ngày dạng "MM-DD".
 const THEMES = {
-  noel:    { icon:"🎄", flake:"❄", from:"12-20", to:"12-26", corners:["🎄","⛄","🎁"], text:"Giáng sinh an lành" },
+  noel:    { icon:"🎄", flake:"❄", from:"12-20", to:"12-26", corners:[], text:"Giáng sinh an lành" },
   newyear: { icon:"🧧", flake:"🌸", text:"Cung chúc tân xuân", corners:[] }
 };
 // Mùng 1 Tết âm lịch. Chủ đề hiện từ 7 ngày trước đến 8 ngày sau.
@@ -4286,6 +4291,43 @@ function addTetDecor(fx){
   add("fx-lixi", "<span>🧧</span><span>🧧</span><span>🧧</span>");
 }
 
+// Hình Giáng sinh tự vẽ bằng SVG.
+function noelArt(){
+  const c = (x,y,r,f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+  const p = (d,f,extra="") => `<path d="${d}" fill="${f}" ${extra}/>`;
+  const tier = (top,bottom,half,f) =>
+    p(`M100 ${top}L${100+half} ${bottom}q${-half/4} 14 ${-half/2} 0q${-half/4} 14 ${-half/2} 0q${-half/4} 14 ${-half/2} 0q${-half/4} 14 ${-half/2} 0Z`, f);
+  const gift = (x,y,w,h,f) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${f}"/><rect x="${x+w/2-3}" y="${y}" width="6" height="${h}" fill="#ffd45c"/>` +
+    p(`M${x+w/2} ${y}q-16 -14 -3 -13zq16 -14 3 -13z`, "#ffd45c");
+  const tree = `<svg viewBox="0 0 200 260" width="190" height="247">
+    <rect x="88" y="205" width="24" height="34" fill="#7a4a2b"/>
+    ${tier(110,208,86,"#2f8f55")}${tier(68,156,68,"#38a564")}${tier(30,104,50,"#43b973")}
+    ${p("M100 6l7 15 17 2-12 12 3 17-15-8-15 8 3-17-12-12 17-2Z","#ffd45c")}
+    ${[[88,72,"#ff5a5f"],[116,90,"#ffd45c"],[76,128,"#4ea8ff"],[108,140,"#ff5a5f"],[132,146,"#fff"],[58,188,"#ffd45c"],[96,180,"#ff8fb1"],[138,196,"#4ea8ff"]].map(([x,y,f])=>c(x,y,6,f)).join("")}
+    ${gift(30,222,38,32,"#d8353f")}${gift(128,228,44,26,"#3b7dd8")}</svg>`;
+  const santa = `<g transform="translate(8 8)">
+    ${p("M20 160q-4-70 45-72q49 2 45 72Z","#d8353f")}
+    <rect x="20" y="128" width="90" height="12" fill="#2b2b2b"/><rect x="56" y="126" width="18" height="16" rx="2" fill="#ffd45c"/>
+    ${c(65,66,30,"#f6c7a3")}
+    ${p("M35 68q2 52 30 52t30-52q-14 16-30 8q-16 8-30-8Z","#fff")}
+    ${p("M34 52Q48 6 84 14q22 6 24 34l-12-2Q92 34 96 52Z","#d8353f")}
+    <rect x="32" y="44" width="66" height="13" rx="6" fill="#fff"/>${c(108,50,9,"#fff")}
+    ${c(55,66,3,"#2b2b2b")}${c(75,66,3,"#2b2b2b")}${c(65,74,6,"#ef9a8f")}
+    ${c(14,112,10,"#2f8f55")}${c(116,112,10,"#2f8f55")}
+    ${p("M30 102L14 112M100 102l16 10","none",'stroke="#d8353f" stroke-width="15" stroke-linecap="round"')}</g>`;
+  const snowman = `<g transform="translate(140 30)">
+    ${c(50,108,40,"#f4f8ff")}${c(50,54,29,"#fff")}
+    ${p("M28 76q22 14 44 0l4 12q-26 14-52 0ZM66 84l10 34-14 3-6-34Z","#3b7dd8")}
+    <rect x="31" y="6" width="38" height="26" rx="3" fill="#2b2b2b"/><rect x="22" y="28" width="56" height="7" rx="3" fill="#2b2b2b"/><rect x="31" y="22" width="38" height="6" fill="#d8353f"/>
+    ${c(40,48,3.5,"#2b2b2b")}${c(60,48,3.5,"#2b2b2b")}${p("M50 54l26 7-26 4Z","#ff8c2b")}
+    ${c(50,104,4,"#2b2b2b")}${c(50,120,4,"#2b2b2b")}
+    ${p("M16 100L-4 80M2 86l-10 0M84 100l20-22M97 85l11 1","none",'stroke="#7a4a2b" stroke-width="4" stroke-linecap="round"')}</g>`;
+  const friends = `<svg viewBox="0 0 260 180" width="250" height="173">
+    <ellipse cx="130" cy="176" rx="128" ry="12" fill="#eaf2ff"/>${santa}${snowman}</svg>`;
+  return { tree, friends };
+}
+
 function renderTheme(){
   const body = document.body;
   if(!body || !body.dataset || !body.appendChild) return;
@@ -4331,6 +4373,13 @@ function renderTheme(){
       santa.appendChild(part);
     });
     fx.appendChild(santa);
+    const art = noelArt();
+    [["fx-art fx-art--left", art.tree], ["fx-art fx-art--right", art.friends]].forEach(([cls,svg])=>{
+      const box = document.createElement("div");
+      box.className = cls;
+      box.innerHTML = svg;
+      fx.appendChild(box);
+    });
   }else{
     // Pháo hoa: mỗi chùm là 14 tia sáng toả ra.
     const colors = ["#ffd23f","#ff5a5f","#4ea8ff","#3ddc84","#d77bff","#ff9f43"];
