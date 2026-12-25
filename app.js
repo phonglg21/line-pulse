@@ -4139,6 +4139,9 @@ body[data-theme="newyear"] .topbar{border-top:5px solid;border-image:linear-grad
 .fx-art--right{right:0}
 @media (max-width:1100px){.fx-art svg{width:110px;height:auto}}
 @media (max-width:700px){.fx-art{display:none}}
+.theme-title{display:flex;justify-content:center;padding:6px 12px 0}
+.theme-title svg{width:min(760px,100%);height:auto;overflow:visible;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+body.tv .theme-title svg{width:min(620px,100%)}
 body.tv #themeFx{display:none}
 @media (prefers-reduced-motion:reduce){#themeFx{display:none}}
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 16px 0}
@@ -4328,6 +4331,41 @@ function noelArt(){
   return { tree, friends };
 }
 
+// Tiêu đề chữ cong ở đầu trang.
+const TITLES = {
+  noel:    { text:"Merry Christmas",  font:"Pacifico",   fill:"#e0313d", edge:"#fff4e0" },
+  newyear: { text:"Chúc Mừng Năm Mới", font:"Charmonman", fill:"#ffd451", edge:"#a8141a" }
+};
+function renderTitle(key){
+  $("#themeTitle")?.remove?.();
+  const info = TITLES[key];
+  const top = document.querySelector(".topbar");
+  if(!info || !top || !top.parentNode) return;
+
+  if(!$("#titleFont")?.href){
+    const link = document.createElement("link");
+    link.id = "titleFont";
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=Pacifico&family=Charmonman:wght@700&display=swap";
+    document.body.appendChild(link);
+  }
+  // Lá và quả trang trí hai bên chữ.
+  const sprig = (x,flip) => key === "noel"
+    ? `<g transform="translate(${x} 92) scale(${flip} 1)"><path d="M0 0q-18-26-46-12q14 6 10 14q14-2 12 10q14-6 24-12ZM0 0q6-30 34-30q-6 12 2 16q-12 4-8 16q-14 0-28-2Z" fill="#2f8f55"/><circle cx="-4" cy="0" r="7" fill="#d8353f"/><circle cx="8" cy="3" r="7" fill="#e8464f"/><circle cx="1" cy="11" r="7" fill="#c42a34"/></g>`
+    : `<text x="${x}" y="106" text-anchor="middle" font-size="36">🌸</text>`;
+
+  const box = document.createElement("div");
+  box.id = "themeTitle";
+  box.className = "theme-title";
+  box.innerHTML = `<svg viewBox="0 0 800 136" role="img" aria-label="${info.text}">
+    <path id="titleArc" d="M110 122Q400 30 690 122" fill="none"/>
+    <text font-family="'${info.font}',cursive" font-size="60" font-weight="${key === "noel" ? 400 : 700}" text-anchor="middle"
+      fill="${info.fill}" stroke="${info.edge}" stroke-width="9" stroke-linejoin="round" paint-order="stroke">
+      <textPath href="#titleArc" startOffset="50%">${info.text}</textPath></text>
+    ${sprig(78,1)}${sprig(722,-1)}</svg>`;
+  top.parentNode.insertBefore(box, top);
+}
+
 function renderTheme(){
   const body = document.body;
   if(!body || !body.dataset || !body.appendChild) return;
@@ -4343,6 +4381,7 @@ function renderTheme(){
   const sub = document.querySelector(".brand-sub");
   if(sub) sub.textContent = theme ? `BY PHONGLG · ${theme.text}` : "BY PHONGLG";
 
+  renderTitle(key);
   $("#themeFx")?.remove?.();
   if(!theme) return;
   const fx = document.createElement("div");
