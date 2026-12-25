@@ -4084,22 +4084,23 @@ function summarizeByExitToday(entries, predicate){
 }
 
 const UI_CSS = `
-.ld-cells{gap:14px 2px;padding-top:14px}
-.ld-cell{width:21px;height:18px}
-.ld-cell.filled{box-shadow:none;background:none}
-.ld-cell.filled::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--c),var(--c2));
-  -webkit-mask:var(--car) center/contain no-repeat;mask:var(--car) center/contain no-repeat}
+.ld-box{min-height:140px;padding:14px 16px 16px}
+.ld-box-head{margin-bottom:12px}
+.ld-box-head b{font-size:14px}
+.ld-box-head span{font-size:13px}
+.ld-cells{flex-wrap:nowrap;gap:3px;padding-top:18px}
+.ld-cell{flex:1 1 0;min-width:0;max-width:26px;height:28px;border-radius:4px}
+.ld-cell.filled{background:linear-gradient(180deg,var(--c),var(--c2))}
 .ld-cell.just-entered{box-shadow:0 0 0 2px #fff,0 0 10px 2px rgba(255,255,255,.55)}
 .ld-cell.about-to-exit{box-shadow:0 0 0 2px var(--good)}
-.ld-cell[data-lot]::after{content:attr(data-lot);position:absolute;left:0;bottom:calc(100% + 1px);font:600 10px var(--font-mono);color:var(--text-mid);white-space:nowrap}
-:root{--car:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18'%3E%3Cpath d='M5 3h11l4 5 3 1v6h-2.5a3 3 0 0 0-6 0h-5a3 3 0 0 0-6 0H1V9l1.5-.5z'/%3E%3Ccircle cx='6.500' cy='15' r='2.500'/%3E%3Ccircle cx='17.500' cy='15' r='2.500'/%3E%3C/svg%3E")}
+.ld-cell[data-lot]::after{content:attr(data-lot);position:absolute;left:0;bottom:calc(100% + 3px);font:600 12px var(--font-mono);color:var(--text-mid);white-space:nowrap}
 body:not(.sim-open):not(.sim-on) .sim-part{display:none !important}
-.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 16px 0}
-.kpi{background:var(--bg-panel);border:1px solid var(--hairline);border-radius:var(--radius-l);padding:14px 18px}
-.kpi span{display:block;color:var(--text-dim);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-.kpi b{font:700 34px var(--font-mono);color:var(--text-hi)}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 16px 0}
+.kpi{background:var(--bg-panel);border:1px solid var(--hairline);border-radius:var(--radius-m);padding:8px 14px}
+.kpi span{display:block;color:var(--text-dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.kpi b{font:700 24px var(--font-mono);color:var(--text-hi)}
 .kpi--in b{color:var(--warn)} .kpi--out b{color:var(--good)}
-.kpi-bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--bg-raised);overflow:hidden}
+.kpi-bar{grid-column:1/-1;height:5px;border-radius:3px;background:var(--bg-raised);overflow:hidden}
 .kpi-bar i{display:block;height:100%;background:var(--warn);transition:width .6s}
 #tvBtn{margin-left:auto}
 #tvExit{display:none;position:fixed;right:12px;bottom:12px;z-index:50}
