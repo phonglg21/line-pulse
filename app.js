@@ -4142,6 +4142,11 @@ body[data-theme="newyear"] .topbar{border-top:5px solid;border-image:linear-grad
 .theme-title{display:flex;justify-content:center;padding:6px 12px 0}
 .theme-title svg{width:min(760px,100%);height:auto;overflow:visible;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
 body.tv .theme-title svg{width:min(620px,100%)}
+body[data-theme="noel"]{--bg:#3a0f15;--bg-panel:#24131a;--bg-panel-2:#2c1820;--bg-raised:#3b222b;--hairline:#6b3a45;--text-mid:#d9c3c7;--text-dim:#b49298;
+  background:radial-gradient(1100px 600px at 50% -10%,#8c2530 0%,transparent 70%),var(--bg)}
+body[data-theme="newyear"]{--bg:#6e0f12;--bg-panel:#2a1310;--bg-panel-2:#341814;--bg-raised:#45211a;--hairline:#8a6423;--text-mid:#ecd5b0;--text-dim:#c4a57a;
+  background:radial-gradient(1100px 600px at 50% -10%,#d0391f 0%,transparent 70%),radial-gradient(900px 700px at 50% 110%,#a86a0c 0%,transparent 65%),var(--bg)}
+body[data-theme="noel"],body[data-theme="newyear"]{background-attachment:fixed;min-height:100vh;height:auto}
 body.tv #themeFx{display:none}
 @media (prefers-reduced-motion:reduce){#themeFx{display:none}}
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 16px 0}
