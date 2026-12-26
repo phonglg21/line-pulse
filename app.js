@@ -4184,6 +4184,18 @@ body[data-theme="winter"] .topbar{border-top:5px solid #5f93c9;background:linear
 body[data-theme="party"]{--bg:#24083d;--bg-panel:#1d1230;--bg-panel-2:#26183e;--bg-raised:#34214f;--hairline:#6a48a0;--text-mid:#d8dde8;--text-dim:#aab4c6;min-height:100vh;height:auto;
   background:radial-gradient(1100px 600px at 50% -10%,#a83bbd 0%,transparent 70%),var(--bg)}
 body[data-theme="party"] .topbar{border-top:5px solid #a83bbd;background:linear-gradient(90deg,#1d1230,#4b1466,#1d1230)}
+body[data-theme="vn304"]{--bg:#7d0c10;--bg-panel:#2a1012;--bg-panel-2:#341417;--bg-raised:#451b1f;--hairline:#8a6a1f;--text-mid:#e3dde6;--text-dim:#bbb0c0;min-height:100vh;height:auto;
+  background:radial-gradient(1100px 600px at 50% -10%,#e0261c 0%,transparent 70%),var(--bg)}
+body[data-theme="vn304"] .topbar{border-top:5px solid #8a6a1f;background:linear-gradient(90deg,#2a1012,#b3121a,#2a1012)}
+body[data-theme="vn29"]{--bg:#7d0c10;--bg-panel:#2a1012;--bg-panel-2:#341417;--bg-raised:#451b1f;--hairline:#8a6a1f;--text-mid:#e3dde6;--text-dim:#bbb0c0;min-height:100vh;height:auto;
+  background:radial-gradient(1100px 600px at 50% -10%,#e0261c 0%,transparent 70%),var(--bg)}
+body[data-theme="vn29"] .topbar{border-top:5px solid #8a6a1f;background:linear-gradient(90deg,#2a1012,#b3121a,#2a1012)}
+body[data-theme="halloween"]{--bg:#170a26;--bg-panel:#1d1228;--bg-panel-2:#261834;--bg-raised:#342146;--hairline:#8a4f1c;--text-mid:#e3dde6;--text-dim:#bbb0c0;min-height:100vh;height:auto;
+  background:radial-gradient(1100px 600px at 50% -10%,#c25a0e 0%,transparent 70%),var(--bg)}
+body[data-theme="halloween"] .topbar{border-top:5px solid #8a4f1c;background:linear-gradient(90deg,#1d1228,#3a1456,#1d1228)}
+body[data-theme="trungthu"]{--bg:#0c1d45;--bg-panel:#16213d;--bg-panel-2:#1d2a4a;--bg-raised:#283861;--hairline:#7a6a3a;--text-mid:#e3dde6;--text-dim:#bbb0c0;min-height:100vh;height:auto;
+  background:radial-gradient(1100px 600px at 50% -10%,#3552a8 0%,transparent 70%),var(--bg)}
+body[data-theme="trungthu"] .topbar{border-top:5px solid #7a6a3a;background:linear-gradient(90deg,#16213d,#7a1f1a,#16213d)}
 body.tv #themeFx{display:none}
 @media (prefers-reduced-motion:reduce){#themeFx{display:none}}
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 16px 0}
@@ -4288,8 +4300,14 @@ const THEMES = {
   summer: { icon:"☀️", flake:"", text:"Mùa hạ", corners:[] },
   autumn: { icon:"🍁", flake:"", text:"Mùa thu", corners:[] },
   winter: { icon:"❄️", flake:"", text:"Mùa đông", corners:[] },
-  party:  { icon:"🥂", flake:"", text:"Happy New Year", corners:[] }
+  party:  { icon:"🥂", flake:"", text:"Happy New Year", corners:[] },
+  vn304:     { icon:"⭐", flake:"", text:"30/4 – 1/5", corners:[] },
+  vn29:      { icon:"⭐", flake:"", text:"Quốc khánh 2/9", corners:[] },
+  halloween: { icon:"🎃", flake:"", text:"Halloween", corners:[] },
+  trungthu:  { icon:"🏮", flake:"", text:"Tết Trung Thu", corners:[] }
 };
+// Rằm tháng 8 âm lịch.
+const TRUNGTHU_DAYS = ["2027-09-15","2028-10-03","2029-09-22","2030-09-12"];
 // Mùng 1 Tết âm lịch. Chủ đề hiện từ 7 ngày trước đến 8 ngày sau.
 const TET_DAYS = ["2027-02-06","2028-01-26","2029-02-13","2030-02-02"];
 let shownTheme = null;
@@ -4305,6 +4323,11 @@ function themeForDate(date){
   const md = ymd.slice(5);
   if(md >= THEMES.noel.from && md <= THEMES.noel.to) return "noel";
   if(md >= "12-30" || md <= "01-03") return "party";
+  if(md >= "04-27" && md <= "05-02") return "vn304";
+  if(md >= "08-30" && md <= "09-03") return "vn29";
+  if(TRUNGTHU_DAYS.some(d=>{ const diff = (day - Date.parse(d)) / 86400000; return diff >= -5 && diff <= 1; }))
+    return "trungthu";
+  if(md >= "10-25" && md <= "11-01") return "halloween";
   const month = Number(md.slice(0,2));
   if(month >= 2 && month <= 4) return "spring";
   if(month >= 5 && month <= 7) return "summer";
@@ -4392,7 +4415,11 @@ const TITLES = {
   summer: { text:"Chào Hè Sôi Động", font:"Pacifico", fill:"#ffcf33", edge:"#0b5f8a" },
   autumn: { text:"Thu Dịu Dàng",     font:"Pacifico", fill:"#ff9a2e", edge:"#4a1d0a" },
   winter: { text:"Đông Ấm Áp",       font:"Pacifico", fill:"#bfe4ff", edge:"#123a63" },
-  party:  { text:"Happy New Year",   font:"Pacifico", fill:"#ffd76a", edge:"#4b1466" }
+  party:  { text:"Happy New Year",   font:"Pacifico", fill:"#ffd76a", edge:"#4b1466" },
+  vn304:     { text:"Mừng Ngày 30/4 – 1/5", font:"Pacifico", fill:"#ffe14d", edge:"#b30f14" },
+  vn29:      { text:"Mừng Quốc Khánh 2/9",  font:"Pacifico", fill:"#ffe14d", edge:"#b30f14" },
+  halloween: { text:"Happy Halloween",      font:"Pacifico", fill:"#ff8a1f", edge:"#1c0a2e" },
+  trungthu:  { text:"Vui Tết Trung Thu",    font:"Pacifico", fill:"#ffe58a", edge:"#8a1f14" }
 };
 // Họa tiết treo hai bên tiêu đề.
 function titleSide(key){
@@ -4421,6 +4448,10 @@ function titleSide(key){
     winter:()=>string("#dff1ff")+[0,1,2,3,4].map(i=>hang(i,(x,y)=>flake(x,y+12,i%2?11:15),10+(i%3)*14)).join(""),
     party:()=>flags(["#ff5a8a","#ffd23f","#4ea8ff","#d77bff"])+[[50,84],[120,100],[196,92],[258,76]].map(([x,y],i)=>star(x,y,i%2?"#ffd76a":"#ff8fb1")).join("")
   };
+  art.vn304=art.vn29=()=>flags(["#da251d"])+at.map(([x,y])=>star(x,y+11,"#ffde00")).join("")+[[62,82],[186,88]].map(([x,y])=>star(x,y,"#ffde00")).join("");
+  const bat=(x,y)=>p(`M${x} ${y}q8-10 14 0q4-4 8 0q3-4 8 0q5-9 16-2q-13 0-14 9q-8-6-14 0q-1-9-4-7q-3-2-4 7q-6-6-14 0q-1-9-14-9q11-7 16 2Z`,"#0d0614");
+  art.halloween=()=>string("#d9d2e6")+[0,2,4].map(i=>hang(i,(x,y)=>`<ellipse cx="${x}" cy="${y+14}" rx="19" ry="15" fill="#ee7d1b"/>`+p(`M${x-9} ${y+10}l4-6 4 6ZM${x+1} ${y+10}l4-6 4 6ZM${x-10} ${y+18}q10 10 20 0Z`,"#2a1204"),10)).join("")+bat(84,70)+bat(196,84);
+  art.trungthu=()=>string("#7a4a2b")+[0,2,4].map(i=>hang(i,(x,y)=>p(`M${x} ${y}l7 17h18l-14 11 6 18-17-11-17 11 6-18-14-11h18Z`,"#e3262d",'stroke="#ffd23f" stroke-width="2"'),8)).join("")+[1,3].map(i=>hang(i,lantern,20)).join("");
   return art[key] ? `<svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMin meet">${art[key]()}</svg>` : "";
 }
 
@@ -4495,6 +4526,8 @@ function startThemeCanvas(fx, key){
   const leaf = g => { g.beginPath(); [[0,-15],[4,-6],[13,-9],[9,0],[15,4],[5,6],[1,15],[-3,6],[-15,4],[-9,0],[-13,-9],[-4,-6]].forEach(([x,y],i)=> i ? g.lineTo(x,y) : g.moveTo(x,y)); g.fill(); };
   const bubble = sprite(32, g => { g.strokeStyle = "rgba(220,245,255,.9)"; g.lineWidth = 2; g.beginPath(); g.arc(16,16,13,0,Math.PI*2); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(11,11,3,0,Math.PI*2); g.fill(); });
   const snow = glow("#dfeeff");
+  const starPath = g => { g.beginPath(); for(let i=0;i<10;i++){ const a=i*Math.PI/5-Math.PI/2, r=i%2?6:15; g.lineTo(Math.cos(a)*r, Math.sin(a)*r); } g.fill(); };
+  const batPath = g => { g.beginPath(); [[0,-5],[3,-9],[4,-4],[15,-8],[12,0],[15,5],[7,2],[4,7],[0,3],[-4,7],[-7,2],[-15,5],[-12,0],[-15,-8],[-4,-4],[-3,-9]].forEach(([x,y])=>g.lineTo(x,y)); g.fill(); };
   // [hình, số hạt, cỡ nhỏ, cỡ lớn, tốc độ (âm = bay lên), xoay]
   const KIND = {
     noel:    [[snow], 70, 5, 15, .06, false],
@@ -4504,6 +4537,10 @@ function startThemeCanvas(fx, key){
     autumn:  [["#e8791f","#d94f1e","#f2a51f","#c93a1a"].map(c=>shape(c,leaf)), 36, 16, 30, .08, true],
     winter:  [[snow], 110, 4, 16, .1, false],
     party:   [colors.map(c=>shape(c,g=>g.fillRect(-13,-6,26,12))), 70, 8, 15, .11, true]
+    ,vn304:    [[shape("#ffde00",g=>starPath(g))], 30, 10, 22, .06, true]
+    ,vn29:     [[shape("#ffde00",g=>starPath(g))], 30, 10, 22, .06, true]
+    ,halloween:[[shape("#12081c",g=>batPath(g))], 18, 24, 44, -.04, false]
+    ,trungthu: [[emoji("🏮",22)], 16, 20, 38, -.035, false]
   }[key] || [[snow], 30, 5, 12, .06, false];
   const [images, count, small, big, speed, spin] = KIND;
   const flakes = Array.from({length:count}, (_,i) =>
@@ -4557,7 +4594,7 @@ function startThemeCanvas(fx, key){
         ctx.drawImage(img, -img.width/2, 0);
         ctx.restore();
       });
-    }else if(key === "newyear" || key === "party"){
+    }else if(["newyear","party","vn304","vn29"].includes(key)){
       if(t > nextBoom){
         nextBoom = t + rnd(.5,1.1);
         const x = rnd(.08,.92)*w, y = rnd(.08,.45)*h;
@@ -4610,6 +4647,19 @@ function seasonArt(key){
       balloon(40,50,"#ff5a8a")+balloon(92,34,"#ffd23f")+balloon(138,66,"#4ea8ff")+p("M36 220V140q0-14 12-24V84h20v32q12 10 12 24v80Z","#1f5c3a")+p("M48 84h20v20H48Z","#e8c15a")+p("M38 156h40v32H38Z","#f5ecd2")+c(58,172,8,"#a5123a")+p("M120 220v-40h56v40Z","#8e44ec")+p("M144 180h8v40h-8Z","#ffd23f"),
       balloon(178,44,"#3ddc84")+balloon(124,30,"#d77bff")+glass(86,180,14)+glass(132,180,-14)+p("M109 112l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1Z","#ffd23f")]
   };
+  const flag=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${line("M0 0V150","#e8d9a8",5)+p("M3 2Q30-12 55 2T108 2V66Q82 80 55 66T3 66Z","#da251d")+p("M55 14l6 18h19l-15 11 6 18-16-11-16 11 6-18-15-11h19Z","#ffde00")}</g>`;
+  const lotus=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="14" rx="40" ry="10" fill="#2f8f55"/>${[-60,-30,30,60,0].map(a=>`<path d="M0 10Q-16-14 0-34Q16-14 0 10Z" fill="${a?"#ff8fb1":"#ffb7cd"}" transform="rotate(${a} 0 10)"/>`).join("")}</g>`;
+  const pumpkin=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="${r*1.25}" ry="${r}" fill="#ee7d1b"/><ellipse cx="${x}" cy="${y}" rx="${r*.6}" ry="${r}" fill="#ff9a2e"/>`+line(`M${x} ${y-r}q2-10 10-12`,"#4d7a2a",5)+p(`M${x-r*.7} ${y-r*.2}l${r*.25}-${r*.35} ${r*.25} ${r*.35}ZM${x+r*.2} ${y-r*.2}l${r*.25}-${r*.35} ${r*.25} ${r*.35}ZM${x-r*.7} ${y+r*.2}q${r*.7} ${r*.8} ${r*1.4} 0l-${r*.35} ${r*.1}-${r*.35}-${r*.1}-${r*.35} ${r*.1}Z`,"#2a1204");
+  const star5=(x,y,R)=>"M"+[...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,r=i%2?R*.42:R;return `${x+Math.cos(a)*r} ${y+Math.sin(a)*r}`}).join("L")+"Z";
+  const starLamp=(x,y,R)=>line(`M${x} ${y}L${x-18} 218`,"#b98a52",4)+`<circle cx="${x}" cy="${y}" r="${R+4}" fill="none" stroke="#ffd23f" stroke-width="4"/>`+p(star5(x,y,R),"#e3262d",'stroke="#ffd23f" stroke-width="3"')+c(x,y,R*.22,"#ffe58a");
+  const rabbit=`<g transform="translate(112 160)"><ellipse cx="0" cy="26" rx="24" ry="28" fill="#fff"/><ellipse cx="-9" cy="-34" rx="7" ry="22" fill="#fff"/><ellipse cx="10" cy="-34" rx="7" ry="22" fill="#fff"/><ellipse cx="-9" cy="-34" rx="3" ry="15" fill="#ffb7cd"/><ellipse cx="10" cy="-34" rx="3" ry="15" fill="#ffb7cd"/>${c(0,-6,19,"#fff")+c(-7,-9,2.5,"#333")+c(7,-9,2.5,"#333")+c(0,-2,3,"#ff8fb1")}</g>`;
+  const cake=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="28" ry="17" fill="#b8691f"/><ellipse cx="${x}" cy="${y-6}" rx="28" ry="15" fill="#e09a3c"/><ellipse cx="${x}" cy="${y-6}" rx="17" ry="8" fill="none" stroke="#a85d18" stroke-width="3"/>`;
+  art.vn304=art.vn29=[ground("#2f8f55")+flag(34,50,1.25)+lotus(160,192,.8),
+    ground("#2f8f55")+flag(100,64,1)+lotus(56,180,1.1)+lotus(132,196,.8)+line("M30 60q18-18 34 0q16-18 34 0","#fff",5)];
+  art.halloween=[ground("#2a1a35")+line("M50 200V70M50 120L18 84M50 100l40-36M50 80L34 40","#14091c",11)+pumpkin(112,176,30)+pumpkin(172,192,19),
+    c(150,62,42,"#ffe9a0")+p("M40 60q14-16 24 0q8-8 14 0q6-8 14 0q10-16 24 0q-22-4-24 14q-14-10-28 0q-2-18-24-14Z","#14091c")+ground("#2a1a35")+p("M54 200v-70q28-36 56 0v70l-10-12-9 12-9-12-9 12-9-12Z","#f4f4ff")+c(72,128,5,"#222")+c(94,128,5,"#222")+pumpkin(160,180,28)];
+  art.trungthu=[ground("#1f5c4a")+starLamp(76,88,38)+cake(146,194)+cake(192,204),
+    c(112,86,74,"#ffe58a")+c(84,62,13,"#f5d46a")+c(140,104,18,"#f5d46a")+ground("#1f5c4a")+rabbit+starLamp(184,120,22)];
   return art[key];
 }
 
@@ -4668,7 +4718,7 @@ function ensureThemeUI(){
   select.id = "themeSelect";
   select.className = "btn btn--ghost";
   select.dataset.ready = "1";
-  [["auto","🎨 Chủ đề: tự động"],["off","Giao diện thường"],["noel","🎄 Giáng sinh"],["newyear","🧧 Tết cổ truyền"],["party","🥂 Happy New Year"],["spring","🌸 Mùa xuân"],["summer","☀️ Mùa hạ"],["autumn","🍁 Mùa thu"],["winter","❄️ Mùa đông"]]
+  [["auto","🎨 Chủ đề: tự động"],["off","Giao diện thường"],["noel","🎄 Giáng sinh"],["newyear","🧧 Tết cổ truyền"],["party","🥂 Happy New Year"],["spring","🌸 Mùa xuân"],["summer","☀️ Mùa hạ"],["autumn","🍁 Mùa thu"],["winter","❄️ Mùa đông"],["vn304","⭐ 30/4 – 1/5"],["vn29","⭐ Quốc khánh 2/9"],["halloween","🎃 Halloween"],["trungthu","🏮 Trung Thu"]]
     .forEach(([value,label])=>{
       const o = document.createElement("option");
       o.value = value; o.textContent = label;
