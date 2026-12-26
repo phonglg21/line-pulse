@@ -4164,6 +4164,21 @@ body[data-theme="newyear"]{--bg:#6e0f12;--bg-panel:#2a1310;--bg-panel-2:#341814;
 body[data-theme="noel"],body[data-theme="newyear"]{min-height:100vh;height:auto}
 #themeFx{contain:strict}
 .theme-title svg{filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));will-change:transform}
+body[data-theme="spring"]{--bg:#1f4a35;--bg-panel:#1b2a23;--bg-panel-2:#22342b;--bg-raised:#2c4437;--hairline:#4f7a62;--text-mid:#d8dde8;--text-dim:#aab4c6;min-height:100vh;height:auto;
+  background:radial-gradient(1100px 600px at 50% -10%,#e57ba0 0%,transparent 70%),var(--bg)}
+body[data-theme="spring"] .topbar{border-top:5px solid #e57ba0;background:linear-gradient(90deg,#1b2a23,#7a2f55,#1b2a23)}
+body[data-theme="summer"]{--bg:#0b4a6b;--bg-panel:#10283a;--bg-panel-2:#143246;--bg-raised:#1c425a;--hairline:#2f7597;--text-mid:#d8dde8;--text-dim:#aab4c6;min-height:100vh;height:auto;
+  background:radial-gradient(1100px 600px at 50% -10%,#1fb5c9 0%,transparent 70%),var(--bg)}
+body[data-theme="summer"] .topbar{border-top:5px solid #1fb5c9;background:linear-gradient(90deg,#10283a,#0d6e8c,#10283a)}
+body[data-theme="autumn"]{--bg:#4a2410;--bg-panel:#2a1a12;--bg-panel-2:#342016;--bg-raised:#46291b;--hairline:#8a552c;--text-mid:#d8dde8;--text-dim:#aab4c6;min-height:100vh;height:auto;
+  background:radial-gradient(1100px 600px at 50% -10%,#c9661f 0%,transparent 70%),var(--bg)}
+body[data-theme="autumn"] .topbar{border-top:5px solid #c9661f;background:linear-gradient(90deg,#2a1a12,#7a3210,#2a1a12)}
+body[data-theme="winter"]{--bg:#132c4d;--bg-panel:#172335;--bg-panel-2:#1d2c42;--bg-raised:#273a55;--hairline:#46648c;--text-mid:#d8dde8;--text-dim:#aab4c6;min-height:100vh;height:auto;
+  background:radial-gradient(1100px 600px at 50% -10%,#5f93c9 0%,transparent 70%),var(--bg)}
+body[data-theme="winter"] .topbar{border-top:5px solid #5f93c9;background:linear-gradient(90deg,#172335,#234a78,#172335)}
+body[data-theme="party"]{--bg:#24083d;--bg-panel:#1d1230;--bg-panel-2:#26183e;--bg-raised:#34214f;--hairline:#6a48a0;--text-mid:#d8dde8;--text-dim:#aab4c6;min-height:100vh;height:auto;
+  background:radial-gradient(1100px 600px at 50% -10%,#a83bbd 0%,transparent 70%),var(--bg)}
+body[data-theme="party"] .topbar{border-top:5px solid #a83bbd;background:linear-gradient(90deg,#1d1230,#4b1466,#1d1230)}
 body.tv #themeFx{display:none}
 @media (prefers-reduced-motion:reduce){#themeFx{display:none}}
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 16px 0}
@@ -4263,7 +4278,12 @@ function ensureNoticeUI(){
 // Chủ đề theo dịp. Ngày dạng "MM-DD".
 const THEMES = {
   noel:    { icon:"🎄", flake:"❄", from:"12-20", to:"12-26", corners:[], text:"Giáng sinh an lành" },
-  newyear: { icon:"🧧", flake:"🌸", text:"Cung chúc tân xuân", corners:[] }
+  newyear: { icon:"🧧", flake:"🌸", text:"Cung chúc tân xuân", corners:[] },
+  spring: { icon:"🌸", flake:"", text:"Mùa xuân", corners:[] },
+  summer: { icon:"☀️", flake:"", text:"Mùa hạ", corners:[] },
+  autumn: { icon:"🍁", flake:"", text:"Mùa thu", corners:[] },
+  winter: { icon:"❄️", flake:"", text:"Mùa đông", corners:[] },
+  party:  { icon:"🥂", flake:"", text:"Happy New Year", corners:[] }
 };
 // Mùng 1 Tết âm lịch. Chủ đề hiện từ 7 ngày trước đến 8 ngày sau.
 const TET_DAYS = ["2027-02-06","2028-01-26","2029-02-13","2030-02-02"];
@@ -4278,7 +4298,13 @@ function themeForDate(date){
   });
   if(nearTet) return "newyear";
   const md = ymd.slice(5);
-  return md >= THEMES.noel.from && md <= THEMES.noel.to ? "noel" : "off";
+  if(md >= THEMES.noel.from && md <= THEMES.noel.to) return "noel";
+  if(md >= "12-30" || md <= "01-03") return "party";
+  const month = Number(md.slice(0,2));
+  if(month >= 2 && month <= 4) return "spring";
+  if(month >= 5 && month <= 7) return "summer";
+  if(month >= 8 && month <= 10) return "autumn";
+  return "winter";
 }
 
 // Cành hoa vẽ bằng SVG (đào hồng, mai vàng).
@@ -4356,7 +4382,12 @@ function noelArt(){
 // Tiêu đề chữ cong ở đầu trang.
 const TITLES = {
   noel:    { text:"Merry Christmas",  font:"Pacifico",   fill:"#e0313d", edge:"#fff4e0" },
-  newyear: { text:"Chúc Mừng Năm Mới", font:"Charmonman", fill:"#ffd451", edge:"#a8141a" }
+  newyear: { text:"Chúc Mừng Năm Mới", font:"Charmonman", fill:"#ffd451", edge:"#a8141a" },
+  spring: { text:"Xuân Rực Rỡ",     font:"Pacifico", fill:"#ff5c93", edge:"#fff5f8" },
+  summer: { text:"Chào Hè Sôi Động", font:"Pacifico", fill:"#ffcf33", edge:"#0b5f8a" },
+  autumn: { text:"Thu Dịu Dàng",     font:"Pacifico", fill:"#ff9a2e", edge:"#4a1d0a" },
+  winter: { text:"Đông Ấm Áp",       font:"Pacifico", fill:"#bfe4ff", edge:"#123a63" },
+  party:  { text:"Happy New Year",   font:"Pacifico", fill:"#ffd76a", edge:"#4b1466" }
 };
 function renderTitle(key){
   $("#themeTitle")?.remove?.();
@@ -4374,7 +4405,7 @@ function renderTitle(key){
   // Lá và quả trang trí hai bên chữ.
   const sprig = (x,flip) => key === "noel"
     ? `<g transform="translate(${x} 92) scale(${flip} 1)"><path d="M0 0q-18-26-46-12q14 6 10 14q14-2 12 10q14-6 24-12ZM0 0q6-30 34-30q-6 12 2 16q-12 4-8 16q-14 0-28-2Z" fill="#2f8f55"/><circle cx="-4" cy="0" r="7" fill="#d8353f"/><circle cx="8" cy="3" r="7" fill="#e8464f"/><circle cx="1" cy="11" r="7" fill="#c42a34"/></g>`
-    : `<text x="${x}" y="106" text-anchor="middle" font-size="36">🌸</text>`;
+    : `<text x="${x}" y="106" text-anchor="middle" font-size="36">${THEMES[key].icon}</text>`;
 
   const box = document.createElement("div");
   box.id = "themeTitle";
@@ -4418,11 +4449,26 @@ function startThemeCanvas(fx, key){
   const colors = ["#ff5a5f","#ffd23f","#3ddc84","#4ea8ff","#d77bff","#ff9f43"];
   const glows = colors.map(glow);
   const noel = key === "noel";
-  const flake = noel ? glow("#dfeeff") : emoji("🌸", 22);
   const rnd = (a,b) => a + Math.random()*(b-a);
-
-  const flakes = Array.from({length: noel ? 70 : 28}, () =>
-    ({x:Math.random(), y:Math.random(), v:rnd(.03,.09), size:noel ? rnd(5,15) : rnd(12,24), phase:rnd(0,6)}));
+  // Hình từng loại hạt, mỗi loại vẽ sẵn một lần.
+  const shape = (color, draw) => sprite(32, g => { g.fillStyle = color; g.translate(16,16); draw(g); });
+  const oval = (rx,ry) => g => { g.beginPath(); g.ellipse(0,0,rx,ry,0,0,Math.PI*2); g.fill(); };
+  const leaf = g => { g.beginPath(); [[0,-15],[4,-6],[13,-9],[9,0],[15,4],[5,6],[1,15],[-3,6],[-15,4],[-9,0],[-13,-9],[-4,-6]].forEach(([x,y],i)=> i ? g.lineTo(x,y) : g.moveTo(x,y)); g.fill(); };
+  const bubble = sprite(32, g => { g.strokeStyle = "rgba(220,245,255,.9)"; g.lineWidth = 2; g.beginPath(); g.arc(16,16,13,0,Math.PI*2); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(11,11,3,0,Math.PI*2); g.fill(); });
+  const snow = glow("#dfeeff");
+  // [hình, số hạt, cỡ nhỏ, cỡ lớn, tốc độ (âm = bay lên), xoay]
+  const KIND = {
+    noel:    [[snow], 70, 5, 15, .06, false],
+    newyear: [[emoji("🌸",22)], 28, 12, 24, .06, false],
+    spring:  [["#ff9fc0","#ffc9dc","#ff7fa8"].map(c=>shape(c,oval(14,8))), 45, 9, 18, .06, true],
+    summer:  [[bubble], 35, 8, 26, -.07, false],
+    autumn:  [["#e8791f","#d94f1e","#f2a51f","#c93a1a"].map(c=>shape(c,leaf)), 36, 16, 30, .08, true],
+    winter:  [[snow], 110, 4, 16, .1, false],
+    party:   [colors.map(c=>shape(c,g=>g.fillRect(-13,-6,26,12))), 70, 8, 15, .11, true]
+  }[key] || [[snow], 30, 5, 12, .06, false];
+  const [images, count, small, big, speed, spin] = KIND;
+  const flakes = Array.from({length:count}, (_,i) =>
+    ({x:Math.random(), y:Math.random(), v:speed*rnd(.5,1.5), size:rnd(small,big), phase:rnd(0,6), img:images[i % images.length]}));
   const santa = noel ? ["🦌","🦌","🦌","🛷","🎅"].map(i=>emoji(i,34)) : [];
   let sparks = [], nextBoom = 0, last = 0;
 
@@ -4440,8 +4486,16 @@ function startThemeCanvas(fx, key){
 
     ctx.globalAlpha = .8;
     flakes.forEach(f=>{
-      f.y = (f.y + f.v*dt) % 1;
-      ctx.drawImage(flake, f.x*w + Math.sin(t + f.phase)*18, f.y*h, f.size, f.size);
+      f.y = (f.y + f.v*dt + 1) % 1;
+      const x = f.x*w + Math.sin(t + f.phase)*22 + (key === "winter" ? Math.sin(t*.4)*40 : 0);
+      const y = f.y*(h + 40) - 20;
+      if(!spin){ ctx.drawImage(f.img, x, y, f.size, f.size); return; }
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(t*1.5 + f.phase);
+      ctx.scale(1, .35 + .65*Math.abs(Math.cos(t*2 + f.phase)));
+      ctx.drawImage(f.img, -f.size/2, -f.size/2, f.size, f.size);
+      ctx.restore();
     });
 
     if(noel){
@@ -4464,7 +4518,7 @@ function startThemeCanvas(fx, key){
         ctx.drawImage(img, -img.width/2, 0);
         ctx.restore();
       });
-    }else{
+    }else if(key === "newyear" || key === "party"){
       if(t > nextBoom){
         nextBoom = t + rnd(.5,1.1);
         const x = rnd(.08,.92)*w, y = rnd(.08,.45)*h;
@@ -4485,6 +4539,39 @@ function startThemeCanvas(fx, key){
     ctx.globalAlpha = 1;
   };
   requestAnimationFrame(frame);
+}
+
+// ===== Tranh góc cho 4 mùa và tiệc năm mới =====
+function seasonArt(key){
+  const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+  const p=(d,f,e="")=>`<path d="${d}" fill="${f}" ${e}/>`;
+  const line=(d,col,w)=>p(d,"none",`stroke="${col}" stroke-width="${w}" stroke-linecap="round"`);
+  const svg=body=>`<svg viewBox="0 0 220 220" width="220" height="220">${body}</svg>`;
+  const ground=col=>p("M0 220V196Q60 176 120 194T220 190V220Z",col);
+  const flower=(x,y,col)=>line(`M${x} ${y}v26`,"#3d8b47",3)+[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-7}" rx="5" ry="8" fill="${col}" transform="rotate(${a} ${x} ${y})"/>`).join("")+c(x,y,4,"#ffd23f");
+  const butterfly=(x,y,col)=>`<g transform="translate(${x} ${y})">${p("M0 0C-26-28-34 0-4 4C-30 12-10 30 0 8C10 30 30 12 4 4C34 0 26-28 0 0Z",col)}${line("M0 0v12","#333",3)}</g>`;
+  const crown=(list)=>list.map(([x,y,r,f])=>c(x,y,r,f)).join("");
+  const pine=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${p("M-6 0h12v18h-12Z","#6b4330")}${p("M0-110L34-58H16L46-12H26L56 4H-56L-26-12H-46L-16-58H-34Z","#2f6f5e")}${p("M0-110L20-80Q0-70-20-80ZM-30-30Q0-16 30-30L36-22Q0-6-36-22Z","#f4f9ff")}</g>`;
+  const balloon=(x,y,col)=>line(`M${x} ${y+26}q-10 30 4 66`,"#ddd",1.5)+`<ellipse cx="${x}" cy="${y}" rx="22" ry="28" fill="${col}"/>`+`<ellipse cx="${x-8}" cy="${y-10}" rx="5" ry="9" fill="#fff" opacity=".45"/>`;
+  const glass=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})">${p("M-18-50H18Q18-12 0-10Q-18-12-18-50Z","#ffffff",'opacity=".25"')}${p("M-16-34H16Q14-13 0-12Q-14-13-16-34Z","#a5123a")}${line("M0-10V26M-14 28H14","#e8eef7",3)}${line("M-18-50H18","#e8eef7",2)}</g>`;
+  const art={
+    spring:[
+      ground("#4fa85a")+line("M40 200C50 140 40 120 70 90M55 140L20 110M60 115l45-20","#7a4a2b",9)+crown([[70,70,34,"#ff9fc0"],[36,96,28,"#ffb7d0"],[110,86,27,"#ff86af"],[86,48,24,"#ffc9dc"],[20,112,18,"#ff9fc0"]])+flower(130,182,"#ff6b8b")+flower(165,188,"#fff")+butterfly(150,80,"#ffb02e"),
+      ground("#4fa85a")+flower(60,170,"#ff5a5f")+flower(98,182,"#d77bff")+flower(138,160,"#fff")+flower(178,176,"#ff8fb1")+butterfly(90,110,"#4ea8ff")+butterfly(175,100,"#ff6fae")],
+    summer:[
+      ground("#e8c27a")+line("M50 196C62 140 56 100 82 64","#9a6a3a",13)+["q-60-20-78 30","q-30-55-80-34","q10-55 58-52","q50-20 68 26","q10 20 0 62"].map(q=>p(`M82 64${q}q20-40 ${q.startsWith("q-")?"60-40":"-30-40"}Z`,"#2fa05a")).join("")+c(76,72,9,"#7a4a2b")+c(94,70,9,"#7a4a2b"),
+      c(150,48,30,"#ffd23f")+[0,45,90,135,180,225,270,315].map(a=>`<path d="M150 6v-6M150 10v-9" stroke="#ffd23f" stroke-width="6" stroke-linecap="round" transform="rotate(${a} 150 48)"/>`).join("")+line("M96 204L112 112","#eee",5)+p("M50 112Q112 46 178 120Q158 104 142 116Q128 100 112 114Q96 98 82 112Q68 100 50 112Z","#ff5a5f")+p("M0 220V190q28-18 56 0t56 0t56 0t52 0V220Z","#2f9fd8")+c(180,176,18,"#fff")+p("M162 176q18-10 36 0q-18 10-36 0Z","#ff5a5f")],
+    autumn:[
+      ground("#a8641f")+line("M70 200V100M70 140L34 108M70 124l40-30","#6b3f23",12)+crown([[70,66,40,"#e8791f"],[34,96,30,"#d94f1e"],[112,88,32,"#f2a51f"],[92,46,26,"#c93a1a"],[44,56,24,"#f2a51f"]])+[[140,150],[120,120],[166,186]].map(([x,y])=>p(`M${x} ${y}q14-14 22 0q-8 14-22 0Z`,"#e8791f")).join(""),
+      ground("#a8641f")+[[80,178,30],[140,186,22],[180,192,16]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r*1.25}" ry="${r}" fill="#ee7d1b"/><ellipse cx="${x}" cy="${y}" rx="${r*.55}" ry="${r}" fill="#ff9a2e"/>`+line(`M${x} ${y-r}q2-12 12-14`,"#4d7a2a",5)).join("")+line("M36 200q-6-60 6-100M44 200q10-50 30-80","#c9953a",4)+c(42,96,9,"#8b5a1e")+c(76,116,9,"#8b5a1e")],
+    winter:[
+      ground("#eef6ff")+pine(62,184,1.25)+pine(150,188,.8),
+      ground("#eef6ff")+p("M70 196V124h96v72Z","#8b5a3c")+p("M56 130L118 76L180 130Z","#b33a3a")+p("M56 130L118 76L180 130l-10 2L118 90L66 132Z","#fff")+p("M84 140h26v24H84ZM128 140h26v24h-26Z","#ffd66b")+p("M106 196v-28h24v28Z","#4d2f20")+p("M142 80h14v30h-14Z","#6b4330")+crown([[152,64,9,"#dfe8f2"],[166,46,12,"#dfe8f2"],[186,30,15,"#dfe8f2"]])+pine(32,196,.55)],
+    party:[
+      balloon(40,50,"#ff5a8a")+balloon(92,34,"#ffd23f")+balloon(138,66,"#4ea8ff")+p("M36 220V140q0-14 12-24V84h20v32q12 10 12 24v80Z","#1f5c3a")+p("M48 84h20v20H48Z","#e8c15a")+p("M38 156h40v32H38Z","#f5ecd2")+c(58,172,8,"#a5123a")+p("M120 220v-40h56v40Z","#8e44ec")+p("M144 180h8v40h-8Z","#ffd23f"),
+      balloon(178,44,"#3ddc84")+balloon(124,30,"#d77bff")+glass(86,180,14)+glass(132,180,-14)+p("M109 112l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1Z","#ffd23f")]
+  };
+  return art[key];
 }
 
 function renderTheme(){
@@ -4515,8 +4602,15 @@ function renderTheme(){
       box.innerHTML = svg;
       fx.appendChild(box);
     });
-  }else{
+  }else if(key === "newyear"){
     addTetDecor(fx);
+  }else{
+    (seasonArt(key) || []).forEach((svg,i)=>{
+      const box = document.createElement("div");
+      box.className = "fx-art " + (i ? "fx-art--right" : "fx-art--left");
+      box.innerHTML = svg;
+      fx.appendChild(box);
+    });
   }
   theme.corners.forEach((icon,i)=>{
     const c = document.createElement("span");
@@ -4535,7 +4629,7 @@ function ensureThemeUI(){
   select.id = "themeSelect";
   select.className = "btn btn--ghost";
   select.dataset.ready = "1";
-  [["auto","🎨 Chủ đề: tự động"],["off","Giao diện thường"],["noel","🎄 Giáng sinh"],["newyear","🧧 Tết cổ truyền"]]
+  [["auto","🎨 Chủ đề: tự động"],["off","Giao diện thường"],["noel","🎄 Giáng sinh"],["newyear","🧧 Tết cổ truyền"],["party","🥂 Happy New Year"],["spring","🌸 Mùa xuân"],["summer","☀️ Mùa hạ"],["autumn","🍁 Mùa thu"],["winter","❄️ Mùa đông"]]
     .forEach(([value,label])=>{
       const o = document.createElement("option");
       o.value = value; o.textContent = label;
