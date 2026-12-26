@@ -17,7 +17,7 @@ function defaultConfig(){
   const today = new Date();
   const y = today.getFullYear(), m=String(today.getMonth()+1).padStart(2,"0"), d=String(today.getDate()).padStart(2,"0");
   return {
-    capTrim: 24, capChassis: 30, capFinal: 14,
+    capTrim: 23, capChassis: 30, capFinal: 15,
     uph: 60, takt: 60,
     lineStartDate: `${y}-${m}-${d}`,
     shiftStart: "08:00", shiftEnd: "17:00",
@@ -2168,11 +2168,12 @@ function computeCurrentTick(){
 
       }
 
+      // Xe đầu vào ngay đầu ca, nên số xe = số nhịp đã qua + 1.
       let dayTicks =
         Math.floor(
           workSeconds /
           taktForDate(now) + 1e-6
-        );
+        ) + 1;
 
       const qty =
         plannedQty(now);
@@ -2252,7 +2253,7 @@ function computeEntryTimeForTick(tick, anchor, config){
     );
 
   const targetSeconds =
-    foundIndex *
+    (foundIndex - 1) *
     taktForDate(foundDate);
 
   return advanceProductionTime(
@@ -4870,8 +4871,14 @@ function refreshFutureExits(){
   const now = Date.now();
   const anchor = getAnchor(state.config);
   const cap = capacity(state.config);
+  const today = new Date().setHours(0,0,0,0);
   state.entryLog.forEach(e=>{
-    if(!e || e.empty || !(new Date(e.exitTime).getTime() > now)) return;
+    if(!e) return;
+    if(new Date(e.entryTime).getTime() >= today){
+      const start = computeEntryTimeForTick(e.tick, anchor, state.config);
+      if(start) e.entryTime = start.toISOString();
+    }
+    if(e.empty || !(new Date(e.exitTime).getTime() > now)) return;
     const t = computeEntryTimeForTick(e.tick + cap, anchor, state.config);
     if(t) e.exitTime = t.toISOString();
   });
