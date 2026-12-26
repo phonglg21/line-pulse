@@ -4154,16 +4154,20 @@ body[data-theme="newyear"] .topbar{border-top:5px solid;border-image:linear-grad
 .fx-art--right{right:0}
 @media (max-width:1100px){.fx-art svg{width:110px;height:auto}}
 @media (max-width:700px){.fx-art{display:none}}
-.theme-title{display:flex;justify-content:center;padding:6px 12px 0}
-.theme-title svg{width:min(760px,100%);height:auto;overflow:visible}
-body.tv .theme-title svg{width:min(620px,100%)}
+.theme-title{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px 0}
+.theme-title>svg{flex:0 1 700px;min-width:0;height:auto;overflow:visible}
+.title-side{flex:1 1 0;min-width:0;max-width:460px;align-self:flex-start}
+.title-side svg{display:block;width:100%;height:150px}
+.title-side--right{transform:scaleX(-1)}
+@media (max-width:900px){.title-side{display:none}}
+body.tv .theme-title>svg{flex-basis:600px}
 body[data-theme="noel"]{--bg:#3a0f15;--bg-panel:#24131a;--bg-panel-2:#2c1820;--bg-raised:#3b222b;--hairline:#6b3a45;--text-mid:#d9c3c7;--text-dim:#b49298;
   background:radial-gradient(1100px 600px at 50% -10%,#8c2530 0%,transparent 70%),var(--bg)}
 body[data-theme="newyear"]{--bg:#6e0f12;--bg-panel:#2a1310;--bg-panel-2:#341814;--bg-raised:#45211a;--hairline:#8a6423;--text-mid:#ecd5b0;--text-dim:#c4a57a;
   background:radial-gradient(1100px 600px at 50% -10%,#d0391f 0%,transparent 70%),radial-gradient(900px 700px at 50% 110%,#a86a0c 0%,transparent 65%),var(--bg)}
 body[data-theme="noel"],body[data-theme="newyear"]{min-height:100vh;height:auto}
 #themeFx{contain:strict}
-.theme-title svg{filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));will-change:transform}
+.theme-title>svg{filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));will-change:transform}
 body[data-theme="spring"]{--bg:#1f4a35;--bg-panel:#1b2a23;--bg-panel-2:#22342b;--bg-raised:#2c4437;--hairline:#4f7a62;--text-mid:#d8dde8;--text-dim:#aab4c6;min-height:100vh;height:auto;
   background:radial-gradient(1100px 600px at 50% -10%,#e57ba0 0%,transparent 70%),var(--bg)}
 body[data-theme="spring"] .topbar{border-top:5px solid #e57ba0;background:linear-gradient(90deg,#1b2a23,#7a2f55,#1b2a23)}
@@ -4389,6 +4393,36 @@ const TITLES = {
   winter: { text:"Đông Ấm Áp",       font:"Pacifico", fill:"#bfe4ff", edge:"#123a63" },
   party:  { text:"Happy New Year",   font:"Pacifico", fill:"#ffd76a", edge:"#4b1466" }
 };
+// Họa tiết treo hai bên tiêu đề.
+function titleSide(key){
+  const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+  const p=(d,f,e="")=>`<path d="${d}" fill="${f}" ${e}/>`;
+  const line=(d,col,w)=>p(d,"none",`stroke="${col}" stroke-width="${w}" stroke-linecap="round"`);
+  const petals=(x,y,col,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${[0,72,144,216,288].map(a=>`<ellipse cy="-8" rx="6" ry="8" fill="${col}" transform="rotate(${a})"/>`).join("")}${c(0,0,4,"#ffd23f")}</g>`;
+  const leaf=(x,y,col,a)=>`<path transform="translate(${x} ${y}) rotate(${a})" d="M0-16L4-6L13-9L9 0L15 4L5 6L1 15L-3 6L-15 4L-9 0L-13-9L-4-6Z" fill="${col}"/>`;
+  const star=(x,y,col)=>p(`M${x} ${y-12}l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z`,col);
+  const flake=(x,y,r)=>[0,60,120].map(a=>`<path d="M${x-r} ${y}h${2*r}M${x+r*.55} ${y-4}l4 4-4 4M${x-r*.55} ${y-4}l-4 4 4 4" stroke="#dff1ff" stroke-width="2.5" fill="none" transform="rotate(${a} ${x} ${y})"/>`).join("");
+  const lantern=(x,y)=>`<ellipse cx="${x}" cy="${y+22}" rx="21" ry="18" fill="#e3262d"/><ellipse cx="${x}" cy="${y+22}" rx="9" ry="18" fill="none" stroke="#ffcf5a" stroke-width="1.5"/><rect x="${x-11}" y="${y}" width="22" height="6" rx="2" fill="#f2c14e"/><rect x="${x-11}" y="${y+38}" width="22" height="6" rx="2" fill="#f2c14e"/>${line(`M${x-5} ${y+44}v14M${x} ${y+44}v18M${x+5} ${y+44}v14`,"#f2c14e",2)}`;
+  const bauble=(x,y,col)=>`<rect x="${x-5}" y="${y}" width="10" height="7" fill="#f2c14e"/>${c(x,y+21,15,col)}${c(x-5,y+16,4,"#ffffff99")}`;
+
+  // Dây treo võng xuống, mỗi điểm treo một vật.
+  const at=[[34,30],[94,42],[156,44],[218,37],[272,24]];
+  const hang=(i,item,len)=>{const [x,y]=at[i];return line(`M${x} ${y}v${len}`,"#e9d9a8",1.5)+item(x,y+len);};
+  const string=col=>line("M0 8Q150 72 300 10",col,4);
+  const flags=cols=>string("#eee")+at.map(([x,y],i)=>p(`M${x-17} ${y-3}h34L${x} ${y+34}Z`,cols[i%cols.length])).join("");
+
+  const art={
+    newyear:()=>string("#7a4a2b")+[0,2,4].map((i,n)=>hang(i,lantern,n===1?14:6)).join("")+[[64,34],[124,46],[188,44],[246,32],[292,14]].map(([x,y],i)=>petals(x,y,i%2?"#ffd21f":"#ff8fb1")).join(""),
+    noel:()=>string("#2f8f55")+[[20,22],[60,34],[118,44],[182,43],[240,32],[284,18]].map(([x,y])=>leaf(x,y,"#2f8f55",x)).join("")+["#e0313d","#f2c14e","#3b7dd8","#e0313d","#2fa86a"].map((col,i)=>hang(i,(x,y)=>bauble(x,y,col),i%2?26:12)).join(""),
+    spring:()=>string("#7a4a2b")+[[30,28],[88,44],[150,46],[214,38],[272,24]].map(([x,y],i)=>petals(x,y,["#ff8fb1","#ffd0de","#ff6b9a"][i%3],1.4)).join("")+[1,3].map(i=>hang(i,(x,y)=>petals(x,y,"#ffb7d0"),30)).join(""),
+    summer:()=>flags(["#ff5a5f","#ffd23f","#2fc4d8","#3ddc84"])+c(130,96,16,"#ffd23f")+line("M20 100q18-12 36 0t36 0M180 92q18-12 36 0t36 0","#6fd6ee",4),
+    autumn:()=>string("#6b3f23")+["#e8791f","#d94f1e","#f2a51f","#c93a1a","#e8791f"].map((col,i)=>leaf(at[i][0],at[i][1],col,i*37)+hang(i,(x,y)=>leaf(x,y,col,i*71),18+(i%3)*16)).join(""),
+    winter:()=>string("#dff1ff")+[0,1,2,3,4].map(i=>hang(i,(x,y)=>flake(x,y+12,i%2?11:15),10+(i%3)*14)).join(""),
+    party:()=>flags(["#ff5a8a","#ffd23f","#4ea8ff","#d77bff"])+[[50,84],[120,100],[196,92],[258,76]].map(([x,y],i)=>star(x,y,i%2?"#ffd76a":"#ff8fb1")).join("")
+  };
+  return art[key] ? `<svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMin meet">${art[key]()}</svg>` : "";
+}
+
 function renderTitle(key){
   $("#themeTitle")?.remove?.();
   const info = TITLES[key];
@@ -4416,6 +4450,10 @@ function renderTitle(key){
       fill="${info.fill}" stroke="${info.edge}" stroke-width="9" stroke-linejoin="round" paint-order="stroke">
       <textPath href="#titleArc" startOffset="50%">${info.text}</textPath></text>
     ${sprig(78,1)}${sprig(722,-1)}</svg>`;
+  const side = titleSide(key);
+  box.innerHTML =
+    `<div class="title-side">${side}</div>` + box.innerHTML +
+    `<div class="title-side title-side--right">${side}</div>`;
   top.parentNode.insertBefore(box, top);
 }
 
