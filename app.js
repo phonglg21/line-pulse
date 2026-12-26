@@ -1063,7 +1063,20 @@ function computePlannedShiftEnd(start, hours, breaks){
    WORKING HOURS CỦA TỪNG NGÀY
    ========================================================= */
 
+// Một lần cập nhật hỏi cùng một ngày hàng trăm lần: nhớ lại kết quả.
+const dayWindowCache = new Map();
 function getDayProductionWindow(date, config){
+  if(config !== state.config) return buildDayWindow(date, config);
+  const key = fmtYMD(date);
+  let found = dayWindowCache.get(key);
+  if(!found){
+    found = buildDayWindow(date, config);
+    dayWindowCache.set(key, found);
+  }
+  return found;
+}
+
+function buildDayWindow(date, config){
 
   // Ngày KHSX 10,5h làm từ 07:00 đến 19:00.
   const isLongDay =
@@ -1901,6 +1914,7 @@ const DAY_INDEX_MAX_ENTRIES = 3700;
 const DAY_INDEX_EMPTY_RUN_LIMIT = 400;
 
 function dayIndexReset(){
+  dayWindowCache.clear();
   _dayIndexEntries = [];
   _dayIndexAnchorTime = null;
   _dayIndexPlanExhausted = false;
@@ -2582,6 +2596,7 @@ function rebuildConsumedMapFromLog(log){
    ========================================================= */
 
 function recompute(){
+  dayWindowCache.clear();
 
   const ct =
     computeCurrentTick(
@@ -5278,6 +5293,24 @@ function resetSimulationTime(){
    ========================================================= */
 
 let lastSimRender = 0;
+let lastRenderKey = "";
+let lastFullRender = 0;
+
+// Chỉ tính và vẽ lại cả trang khi có xe mới, sang ngày, đổi chế độ
+// (hoặc 30 giây một lần). Còn lại chỉ cập nhật đồng hồ.
+function refreshIfChanged(){
+  const now = Date.now();
+  const key = [state.timeMode, fmtYMD(new Date(state.simTime)),
+    computeCurrentTick(state.config, state.simTime)].join("|");
+  if(key === lastRenderKey && now - lastFullRender < 30000){
+    renderClock();
+    return;
+  }
+  lastRenderKey = key;
+  lastFullRender = now;
+  recompute();
+  renderAll();
+}
 
 function tickLoop(ts){
 
@@ -5328,9 +5361,7 @@ function tickLoop(ts){
     ){
 
       lastRealtimeRender = now.getTime();
-
-      recompute();
-      renderAll();
+      refreshIfChanged();
 
       throttledTimeSave();
     }
@@ -5359,8 +5390,7 @@ function tickLoop(ts){
     // Vẽ lại tối đa 5 lần/giây; vẽ mỗi khung hình (60 lần/giây) sẽ giật.
     if(ts - lastSimRender >= 200){
       lastSimRender = ts;
-      recompute();
-      renderAll();
+      refreshIfChanged();
     }else{
       renderClock();
     }
