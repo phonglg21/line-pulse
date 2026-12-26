@@ -4197,6 +4197,7 @@ body[data-theme="trungthu"]{--bg:#0c1d45;--bg-panel:#16213d;--bg-panel-2:#1d2a4a
   background:radial-gradient(1100px 600px at 50% -10%,#3552a8 0%,transparent 70%),var(--bg)}
 body[data-theme="trungthu"] .topbar{border-top:5px solid #7a6a3a;background:linear-gradient(90deg,#16213d,#7a1f1a,#16213d)}
 @media (max-width:1100px){.fx-art svg{width:130px;height:auto}}
+@media (min-width:1101px){body[data-theme="trungthu"] .fx-art--left svg{width:360px;height:auto}}
 body.tv #themeFx{display:none}
 @media (prefers-reduced-motion:reduce){#themeFx{display:none}}
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 16px 0}
@@ -4666,7 +4667,7 @@ function seasonArt(key){
   const big=body=>`<svg viewBox="0 0 320 290" width="300" height="272">${body}</svg>`;
   const kid=(x,y,shirt,pants)=>line(`M${x-9} ${y+44}l-6 30M${x+9} ${y+44}l6 30`,pants,10)+p(`M${x-18} ${y+48}q0-36 18-36t18 36Z`,shirt)+line(`M${x-13} ${y+22}l-16 14M${x+13} ${y+22}l16 14`,shirt,8)+c(x,y,18,"#f6c7a3")+c(x-6,y-1,2.5,"#333")+c(x+6,y-1,2.5,"#333")+line(`M${x-6} ${y+7}q6 6 12 0`,"#a4442f",2.5)+p(`M${x-18} ${y-3}q2-24 20-22q18 2 16 20q-18-12-36 2Z`,"#2b1a12");
   // Quốc kỳ cắm từ góc màn hình, nghiêng 45 độ.
-  const corner=`<g transform="translate(0 290) rotate(45)">${line("M0 0V-300","#e8c96a",9)+c(0,-306,10,"#ffd23f")}<g transform="translate(5 -294)">${p("M0 0Q40-16 75 0T150 0V96Q112 112 75 96T0 96Z","#da251d")+p(star5(75,48,30),"#ffde00")}</g></g>`;
+  const corner=`<g transform="translate(0 290) rotate(20)">${line("M0 0V-286","#e8c96a",9)+c(0,-292,10,"#ffd23f")}<g transform="translate(5 -280)">${p("M0 0Q40-16 75 0T150 0V96Q112 112 75 96T0 96Z","#da251d")+p(star5(75,48,30),"#ffde00")}</g></g>`;
   const vn=big(corner+lotus(150,268,1.1)+lotus(230,278,.75));
   art.vn304=art.vn29=[vn,`<svg viewBox="0 0 320 290" width="300" height="272"><g transform="translate(320 0) scale(-1 1)">${corner+lotus(150,268,1.1)+lotus(230,278,.75)}</g></svg>`];
   // Múa lân và rước đèn.
@@ -4680,6 +4681,43 @@ function seasonArt(key){
   art.halloween=[
     big(hGround+line("M40 280V110M40 190L8 150M40 160l44-40","#14091c",12)+kid(132,166,"#6a2c91","#14091c")+p("M96 154h72l-20-8-10-62-22 58Z","#14091c")+p("M113 140h37l1 8h-40Z","#ff8a1f")+line("M160 200L196 244","#b98a52",5)+p("M190 236l30 18-14 20-26-28Z","#c9953a")+pumpkin(246,252,32)+pumpkin(70,264,20)),
     big(hGround+p("M36 262v-100q34-44 68 0v100l-12-14-11 14-11-14-11 14-11-14Z","#f4f4ff")+c(58,162,6,"#222")+c(84,162,6,"#222")+c(70,184,8,"#222")+kid(176,172,"#ee7d1b","#2b1a12")+pumpkin(176,212,30)+pumpkin(262,250,34)+p("M226 70q14-16 24 0q8-8 14 0q6-8 14 0q10-16 24 0q-22-4-24 14q-14-10-28 0q-2-18-24-14Z","#14091c"))];
+  const lionDance=(()=>{
+    const R="#d7261e",G="#ffc22e",O="#f57c17",W="#fff8ea";
+    const e=(x,y,rx,ry,f,x2="")=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${x2}/>`;
+    // Chân người múa: quần đỏ, gấu vàng, giày đen.
+    const leg=(d,x,y)=>line(d,R,22)+line(`M${x-7} ${y-9}h16`,G,7)+e(x+6,y+2,16,8,"#2a1612");
+    const legs=leg("M70 205L48 240L40 276",40,278)+leg("M112 210L128 244L122 278",122,280)+leg("M212 222L200 250L204 280",204,282)+leg("M262 222L288 240L284 270",284,272);
+    // Thân lân: ba lớp vảy.
+    const body=p("M18 190Q10 120 70 112Q108 66 156 108Q196 96 214 140L220 214Q150 236 18 190Z",R)+
+      [[O,0],[G,13]].map(([col,d])=>line(`M${24+d} ${178-d*.3}q18 ${30-d} 38 ${6}q20 ${30-d} 42 6q20 ${30-d} 42 6q20 ${30-d} 42 4`,col,8)).join("")+
+      line("M28 158q40-60 80-30q40-48 90-6",G,9)+[[62,140],[104,126],[148,132],[86,168],[132,170],[174,164]].map(([x,y])=>line(`M${x-13} ${y}q13 16 26 0`,G,4)).join("")+
+      p("M22 172Q-6 150 8 118Q16 142 34 146Z",G);
+    const eye=x=>e(x,128,27,29,G)+e(x,131,21,23,W)+c(x+3,134,13,"#1d130f")+c(x+8,128,4.5,"#fff")+line(`M${x-30} 108q26-30 58-4`,W,11)+line(`M${x-28} 98q24-26 52-6`,O,6);
+    const head=
+      p("M170 112Q132 78 150 50Q166 82 196 84ZM326 112Q366 78 348 50Q332 82 300 84Z",R,`stroke="${G}" stroke-width="7"`)+
+      p("M160 160Q150 62 248 58Q346 62 336 160Q342 196 316 214H180Q154 196 160 160Z",R)+
+      p("M248 30Q262 52 252 64Q276 50 282 66Q300 66 296 84Q268 74 248 96Q228 74 200 84Q196 66 214 66Q220 50 244 64Q234 52 248 30Z",G)+
+      c(248,86,15,"#e8f4ff",)+c(248,86,15,"none")+`<circle cx="248" cy="86" r="15" fill="none" stroke="${O}" stroke-width="5"/>`+
+      line("M248 30V10",G,5)+c(248,9,9,R)+
+      eye(212)+eye(284)+
+      p("M218 170Q248 146 278 170Q286 188 264 190Q248 180 232 190Q210 188 218 170Z",G)+c(233,176,5,"#8a2a0a")+c(263,176,5,"#8a2a0a")+
+      p("M180 192Q248 172 316 192Q310 252 248 254Q186 252 180 192Z","#5c0b0b")+
+      p("M190 193Q248 180 306 193L298 206L286 196L274 208L262 195L248 208L234 195L222 208L210 196L198 206Z",W)+
+      e(248,234,30,13,"#ff6b6b")+
+      line("M178 190Q184 258 248 260Q312 258 318 190",G,11)+
+      [180,192,207,226,248,270,289,304,316].map((x,i)=>p(`M${x-9} ${[206,226,244,254,260,254,244,226,206][i]}q9 34 18 0Z`,W)).join("")+
+      [[178,166],[318,166]].map(([x,y])=>c(x,y,13,O)+c(x,y,6,G)).join("");
+    // Ông Địa cầm quạt.
+    const diaX=372;
+    const dia=leg(`M${diaX-14} 236L${diaX-20} 276`,diaX-22,278)+leg(`M${diaX+14} 236L${diaX+24} 274`,diaX+24,276)+
+      p(`M${diaX-36} 244Q${diaX-44} 176 ${diaX} 172Q${diaX+44} 176 ${diaX+36} 244Z`,"#2f9e5b")+line(`M${diaX-34} 222q34 16 68 0`,G,9)+
+      c(diaX,146,31,"#f6c7a3")+p(`M${diaX-31} 140q4-34 31-32t31 32q-31-22-62 0Z`,"#2b1a12")+
+      line(`M${diaX-18} 142q7-8 14 0M${diaX+4} 142q7-8 14 0`,"#3a1d10",3.5)+c(diaX-19,156,6,"#f08a78")+c(diaX+19,156,6,"#f08a78")+p(`M${diaX-16} 158q16 22 32 0Z`,"#8a1f14")+
+      line(`M${diaX+24} 196L${diaX+38} 166`,"#f6c7a3",9)+e(diaX+40,140,22,30,G,'transform="rotate(18 '+(diaX+40)+' 140)"')+line(`M${diaX+38} 168L${diaX+46} 118M${diaX+38} 168L${diaX+28} 122M${diaX+38} 168L${diaX+58} 130`,O,2.5);
+    const hang=(x,y)=>line(`M${x} 0V${y}`,"#e9d9a8",2)+lantern(x,y);
+    return `<svg viewBox="0 0 430 290" width="410" height="277">`+p("M0 290V274Q110 258 220 276T430 270V290Z","#1f5c4a")+hang(44,28)+hang(100,6)+hang(398,20)+legs+body+head+dia+`</svg>`;
+  })();
+  art.trungthu[0]=lionDance;
   return art[key];
 }
 
