@@ -4117,7 +4117,7 @@ body[data-theme="newyear"] .topbar{border-top:5px solid;border-image:linear-grad
 #themeFx i{position:absolute;top:-24px;font-style:normal;color:#fff;opacity:.55;animation:theme-fall linear infinite}
 @keyframes theme-fall{to{transform:translateY(105vh) rotate(360deg)}}
 .fx-lights{position:absolute;top:5px;left:0;right:0;display:flex;justify-content:space-around;border-top:1px solid #56606e}
-.fx-lights b{width:9px;height:13px;border-radius:50%;background:#ff5a5f;color:#ff5a5f;box-shadow:0 0 9px 2px;animation:fx-twinkle 2s ease-in-out infinite}
+.fx-lights b{width:9px;height:13px;border-radius:50%;background:#ff5a5f;color:#ff5a5f;animation:fx-twinkle 2s steps(2,end) infinite}
 .fx-lights b:nth-child(4n+2){background:#ffd23f;color:#ffd23f}
 .fx-lights b:nth-child(4n+3){background:#3ddc84;color:#3ddc84}
 .fx-lights b:nth-child(4n){background:#4ea8ff;color:#4ea8ff}
@@ -4131,7 +4131,7 @@ body[data-theme="newyear"] .topbar{border-top:5px solid;border-image:linear-grad
 .fx-santa span{display:inline-block;transform:scaleX(-1)}
 @keyframes fx-fly{0%{transform:translate(-220px,20px)}50%{transform:translate(50vw,-10px)}100%{transform:translate(105vw,20px)}}
 .fx-burst{position:absolute}
-.fx-burst u{position:absolute;width:4px;height:14px;border-radius:2px;background:currentColor;box-shadow:0 0 8px currentColor;opacity:0;animation:fx-boom 3s ease-out infinite}
+.fx-burst u{position:absolute;width:4px;height:14px;border-radius:2px;background:currentColor;opacity:0;animation:fx-boom 3s ease-out infinite}
 @keyframes fx-boom{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.3)}10%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:rotate(var(--a)) translateY(-90px) scale(1)}}
 @media (max-width:700px){.fx-corner{display:none}}
 .fx-art{position:absolute;bottom:0;line-height:0}
@@ -4140,13 +4140,15 @@ body[data-theme="newyear"] .topbar{border-top:5px solid;border-image:linear-grad
 @media (max-width:1100px){.fx-art svg{width:110px;height:auto}}
 @media (max-width:700px){.fx-art{display:none}}
 .theme-title{display:flex;justify-content:center;padding:6px 12px 0}
-.theme-title svg{width:min(760px,100%);height:auto;overflow:visible;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.theme-title svg{width:min(760px,100%);height:auto;overflow:visible}
 body.tv .theme-title svg{width:min(620px,100%)}
 body[data-theme="noel"]{--bg:#3a0f15;--bg-panel:#24131a;--bg-panel-2:#2c1820;--bg-raised:#3b222b;--hairline:#6b3a45;--text-mid:#d9c3c7;--text-dim:#b49298;
   background:radial-gradient(1100px 600px at 50% -10%,#8c2530 0%,transparent 70%),var(--bg)}
 body[data-theme="newyear"]{--bg:#6e0f12;--bg-panel:#2a1310;--bg-panel-2:#341814;--bg-raised:#45211a;--hairline:#8a6423;--text-mid:#ecd5b0;--text-dim:#c4a57a;
   background:radial-gradient(1100px 600px at 50% -10%,#d0391f 0%,transparent 70%),radial-gradient(900px 700px at 50% 110%,#a86a0c 0%,transparent 65%),var(--bg)}
-body[data-theme="noel"],body[data-theme="newyear"]{background-attachment:fixed;min-height:100vh;height:auto}
+body[data-theme="noel"],body[data-theme="newyear"]{min-height:100vh;height:auto}
+#themeFx{contain:strict}
+.theme-title svg{filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));will-change:transform}
 body.tv #themeFx{display:none}
 @media (prefers-reduced-motion:reduce){#themeFx{display:none}}
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 16px 0}
@@ -4371,6 +4373,105 @@ function renderTitle(key){
   top.parentNode.insertBefore(box, top);
 }
 
+/*
+  Mọi chuyển động vẽ trên 1 canvas, 30 khung/giây. Hình được vẽ sẵn
+  một lần (sprite) rồi chỉ dán lại, nên nhiều hạt vẫn nhẹ.
+*/
+function startThemeCanvas(fx, key){
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext && canvas.getContext("2d");
+  if(!ctx || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
+  fx.appendChild(canvas);
+
+  const sprite = (size, draw) => {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    draw(c.getContext("2d"), size);
+    return c;
+  };
+  const emoji = (icon, size) => sprite(size + 8, (g,n) => {
+    g.font = `${size}px sans-serif`;
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(icon, n/2, n/2);
+  });
+  const glow = color => sprite(32, g => {
+    const r = g.createRadialGradient(16,16,0,16,16,16);
+    r.addColorStop(0,"#fff"); r.addColorStop(.25,color); r.addColorStop(1,"rgba(0,0,0,0)");
+    g.fillStyle = r; g.fillRect(0,0,32,32);
+  });
+  const colors = ["#ff5a5f","#ffd23f","#3ddc84","#4ea8ff","#d77bff","#ff9f43"];
+  const glows = colors.map(glow);
+  const noel = key === "noel";
+  const flake = noel ? glow("#dfeeff") : emoji("🌸", 22);
+  const rnd = (a,b) => a + Math.random()*(b-a);
+
+  const flakes = Array.from({length: noel ? 70 : 28}, () =>
+    ({x:Math.random(), y:Math.random(), v:rnd(.03,.09), size:noel ? rnd(5,15) : rnd(12,24), phase:rnd(0,6)}));
+  const santa = noel ? ["🦌","🦌","🦌","🛷","🎅"].map(i=>emoji(i,34)) : [];
+  let sparks = [], nextBoom = 0, last = 0;
+
+  const frame = ts => {
+    if(!canvas.isConnected) return;
+    requestAnimationFrame(frame);
+    if(ts - last < 33) return;
+    const dt = Math.min(.1, (ts - (last || ts)) / 1000);
+    last = ts;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if(!w || !h) return;
+    if(canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+    ctx.clearRect(0,0,w,h);
+    const t = ts / 1000;
+
+    ctx.globalAlpha = .8;
+    flakes.forEach(f=>{
+      f.y = (f.y + f.v*dt) % 1;
+      ctx.drawImage(flake, f.x*w + Math.sin(t + f.phase)*18, f.y*h, f.size, f.size);
+    });
+
+    if(noel){
+      // Dây đèn nhấp nháy.
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = "#56606e";
+      ctx.beginPath(); ctx.moveTo(0,7); ctx.lineTo(w,7); ctx.stroke();
+      for(let x=18, i=0; x<w; x+=44, i++){
+        ctx.globalAlpha = .55 + .45*Math.sin(t*3 + i*1.6);
+        ctx.drawImage(glows[i%4], x-13, 1, 26, 26);
+      }
+      // Ông già Noel và xe tuần lộc.
+      ctx.globalAlpha = 1;
+      const sx = (t % 22) / 22 * (w + 500) - 250;
+      const sy = 78 + Math.sin(t*1.4)*14;
+      santa.forEach((img,i)=>{
+        ctx.save();
+        ctx.translate(sx - i*38, sy + Math.sin(t*4 - i)*3);
+        ctx.scale(-1,1);
+        ctx.drawImage(img, -img.width/2, 0);
+        ctx.restore();
+      });
+    }else{
+      if(t > nextBoom){
+        nextBoom = t + rnd(.5,1.1);
+        const x = rnd(.08,.92)*w, y = rnd(.08,.45)*h;
+        const c = Math.floor(rnd(0,colors.length));
+        for(let i=0;i<40;i++){
+          const a = i/40*Math.PI*2, v = rnd(60,150);
+          sparks.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:1, c});
+        }
+      }
+      sparks = sparks.filter(p => (p.life -= dt*.6) > 0);
+      sparks.forEach(p=>{
+        p.vy += 55*dt; p.vx *= .98; p.vy *= .98;
+        p.x += p.vx*dt; p.y += p.vy*dt;
+        ctx.globalAlpha = p.life;
+        ctx.drawImage(glows[p.c], p.x-7, p.y-7, 14, 14);
+      });
+    }
+    ctx.globalAlpha = 1;
+  };
+  requestAnimationFrame(frame);
+}
+
 function renderTheme(){
   const body = document.body;
   if(!body || !body.dataset || !body.appendChild) return;
@@ -4391,32 +4492,7 @@ function renderTheme(){
   if(!theme) return;
   const fx = document.createElement("div");
   fx.id = "themeFx";
-  for(let i=0;theme.flake && i<18;i++){
-    const f = document.createElement("i");
-    f.textContent = theme.flake;
-    f.style.cssText = `left:${(i*5.6+2)%100}%;animation-duration:${9+(i*7)%8}s;animation-delay:-${(i*13)%11}s;font-size:${10+(i*5)%9}px`;
-    fx.appendChild(f);
-  }
-  // Dây đèn dưới thanh tiêu đề và hình ở góc màn hình.
-  const lights = document.createElement("div");
-  lights.className = "fx-lights";
-  lights.textContent = "";
-  for(let i=0;key==="noel" && i<36;i++){
-    const bulb = document.createElement("b");
-    bulb.style.animationDelay = `-${(i%4)*0.5}s`;
-    lights.appendChild(bulb);
-  }
-  if(key==="noel"){
-    fx.appendChild(lights);
-    // Ông già Noel cưỡi xe tuần lộc bay ngang.
-    const santa = document.createElement("div");
-    santa.className = "fx-santa";
-    ["🎅","🛷","🦌","🦌","🦌"].forEach(icon=>{
-      const part = document.createElement("span");
-      part.textContent = icon;
-      santa.appendChild(part);
-    });
-    fx.appendChild(santa);
+  if(key === "noel"){
     const art = noelArt();
     [["fx-art fx-art--left", art.tree], ["fx-art fx-art--right", art.friends]].forEach(([cls,svg])=>{
       const box = document.createElement("div");
@@ -4425,19 +4501,6 @@ function renderTheme(){
       fx.appendChild(box);
     });
   }else{
-    // Pháo hoa: mỗi chùm là 14 tia sáng toả ra.
-    const colors = ["#ffd23f","#ff5a5f","#4ea8ff","#3ddc84","#d77bff","#ff9f43"];
-    [[12,22],[34,12],[66,18],[88,28],[8,62],[92,66]].forEach(([x,y],n)=>{
-      const burst = document.createElement("div");
-      burst.className = "fx-burst";
-      burst.style.cssText = `left:${x}%;top:${y}%;color:${colors[n]}`;
-      for(let i=0;i<14;i++){
-        const ray = document.createElement("u");
-        ray.style.cssText = `--a:${i*360/14}deg;animation-delay:${n*0.5}s`;
-        burst.appendChild(ray);
-      }
-      fx.appendChild(burst);
-    });
     addTetDecor(fx);
   }
   theme.corners.forEach((icon,i)=>{
@@ -4446,6 +4509,7 @@ function renderTheme(){
     c.textContent = icon;
     fx.appendChild(c);
   });
+  startThemeCanvas(fx, key);
   body.appendChild(fx);
 }
 
@@ -5213,6 +5277,8 @@ function resetSimulationTime(){
    CLOCK ENGINE
    ========================================================= */
 
+let lastSimRender = 0;
+
 function tickLoop(ts){
 
   if(lastFrameTs === null){
@@ -5290,8 +5356,14 @@ function tickLoop(ts){
     state.simTime = next.toISOString();
     state.lastTimeSync = new Date().toISOString();
 
-    recompute();
-    renderAll();
+    // Vẽ lại tối đa 5 lần/giây; vẽ mỗi khung hình (60 lần/giây) sẽ giật.
+    if(ts - lastSimRender >= 200){
+      lastSimRender = ts;
+      recompute();
+      renderAll();
+    }else{
+      renderClock();
+    }
 
     /*
       Không save mỗi frame.
