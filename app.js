@@ -4291,7 +4291,7 @@ const TITLES = {
   summer:    { text:"Chào Hè Sôi Động",      sub:"Enjoy the Little Sunshine" },
   autumn:    { text:"Thu Dịu Dàng",          sub:"A Little Cozy, A Lot of Love" },
   winter:    { text:"Đông Ấm Áp",            sub:"	Warm Hearts, Cozy Moments" },
-  party:     { text:"Happy New Year",        sub:"Chào năm mới" },
+  party:     { text:"Happy New Year",        sub:"A Fresh Start, A Brighter Year" },
   vn304:     { text:"Mừng Ngày 30/4 – 1/5",  sub:"Giải phóng miền Nam · Quốc tế Lao động" },
   vn29:      { text:"Mừng Quốc Khánh 2/9",   sub:"Độc lập – Tự do – Hạnh phúc" },
   halloween: { text:"Happy Halloween",       sub:"Trick or Treat" },
