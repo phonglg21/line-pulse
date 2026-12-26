@@ -4196,6 +4196,7 @@ body[data-theme="halloween"] .topbar{border-top:5px solid #8a4f1c;background:lin
 body[data-theme="trungthu"]{--bg:#0c1d45;--bg-panel:#16213d;--bg-panel-2:#1d2a4a;--bg-raised:#283861;--hairline:#7a6a3a;--text-mid:#e3dde6;--text-dim:#bbb0c0;min-height:100vh;height:auto;
   background:radial-gradient(1100px 600px at 50% -10%,#3552a8 0%,transparent 70%),var(--bg)}
 body[data-theme="trungthu"] .topbar{border-top:5px solid #7a6a3a;background:linear-gradient(90deg,#16213d,#7a1f1a,#16213d)}
+@media (max-width:1100px){.fx-art svg{width:130px;height:auto}}
 body.tv #themeFx{display:none}
 @media (prefers-reduced-motion:reduce){#themeFx{display:none}}
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 16px 0}
@@ -4660,6 +4661,25 @@ function seasonArt(key){
     c(150,62,42,"#ffe9a0")+p("M40 60q14-16 24 0q8-8 14 0q6-8 14 0q10-16 24 0q-22-4-24 14q-14-10-28 0q-2-18-24-14Z","#14091c")+ground("#2a1a35")+p("M54 200v-70q28-36 56 0v70l-10-12-9 12-9-12-9 12-9-12Z","#f4f4ff")+c(72,128,5,"#222")+c(94,128,5,"#222")+pumpkin(160,180,28)];
   art.trungthu=[ground("#1f5c4a")+starLamp(76,88,38)+cake(146,194)+cake(192,204),
     c(112,86,74,"#ffe58a")+c(84,62,13,"#f5d46a")+c(140,104,18,"#f5d46a")+ground("#1f5c4a")+rabbit+starLamp(184,120,22)];
+  const lantern=(x,y)=>`<ellipse cx="${x}" cy="${y+22}" rx="21" ry="18" fill="#e3262d"/><ellipse cx="${x}" cy="${y+22}" rx="9" ry="18" fill="none" stroke="#ffcf5a" stroke-width="1.5"/><rect x="${x-11}" y="${y}" width="22" height="6" rx="2" fill="#f2c14e"/><rect x="${x-11}" y="${y+38}" width="22" height="6" rx="2" fill="#f2c14e"/>${line(`M${x-5} ${y+44}v14M${x} ${y+44}v18M${x+5} ${y+44}v14`,"#f2c14e",2)}`;
+  // ----- Hình góc lớn cho ngày lễ -----
+  const big=body=>`<svg viewBox="0 0 320 290" width="300" height="272">${body}</svg>`;
+  const kid=(x,y,shirt,pants)=>line(`M${x-9} ${y+44}l-6 30M${x+9} ${y+44}l6 30`,pants,10)+p(`M${x-18} ${y+48}q0-36 18-36t18 36Z`,shirt)+line(`M${x-13} ${y+22}l-16 14M${x+13} ${y+22}l16 14`,shirt,8)+c(x,y,18,"#f6c7a3")+c(x-6,y-1,2.5,"#333")+c(x+6,y-1,2.5,"#333")+line(`M${x-6} ${y+7}q6 6 12 0`,"#a4442f",2.5)+p(`M${x-18} ${y-3}q2-24 20-22q18 2 16 20q-18-12-36 2Z`,"#2b1a12");
+  // Quốc kỳ cắm từ góc màn hình, nghiêng 45 độ.
+  const corner=`<g transform="translate(0 290) rotate(45)">${line("M0 0V-300","#e8c96a",9)+c(0,-306,10,"#ffd23f")}<g transform="translate(5 -294)">${p("M0 0Q40-16 75 0T150 0V96Q112 112 75 96T0 96Z","#da251d")+p(star5(75,48,30),"#ffde00")}</g></g>`;
+  const vn=big(corner+lotus(150,268,1.1)+lotus(230,278,.75));
+  art.vn304=art.vn29=[vn,`<svg viewBox="0 0 320 290" width="300" height="272"><g transform="translate(320 0) scale(-1 1)">${corner+lotus(150,268,1.1)+lotus(230,278,.75)}</g></svg>`];
+  // Múa lân và rước đèn.
+  const lion=`<g transform="translate(118 138)">${p("M-74 34q-6-66 40-84q34-14 68 0q46 18 40 84q-24 30-74 30t-74-30Z","#e3262d")}${[-62,-42,-20,2,24,46,64].map((x,i)=>c(x,-30+Math.abs(i-3)*9,11,"#fff")).join("")+line("M0-52v-24","#ffd23f",7)+c(0,-80,10,"#3ddc84")+c(-27,-6,21,"#fff")+c(27,-6,21,"#fff")+c(-24,-4,10,"#222")+c(24,-4,10,"#222")+c(0,18,13,"#ffd23f")+p("M-48 36q48 40 96 0q-48 12-96 0Z","#5a0d0d")+line("M-44 38q44 12 88 0","#fff",6)}</g>`;
+  const drum=`<ellipse cx="262" cy="232" rx="30" ry="9" fill="#f5e3bd"/>`+p("M232 232v30q30 16 60 0v-30q-30 16-60 0Z","#c0272d")+line("M236 244l12 18 14-14 14 14 12-18","#ffd23f",3);
+  art.trungthu=[
+    big(ground("#1f5c4a").replace("M0 220V196","M0 290V266").replace("T220 190V220","T320 262V290")+line("M84 214l-6 66M150 214l6 66","#ffb02e",16)+p("M52 186q66 46 132 0l-12 46q-54 30-108 0Z","#ffb02e")+lion+starLamp(268,96,26)),
+    big(p("M0 290V268Q90 250 180 268T320 264V290Z","#1f5c4a")+kid(78,170,"#3b7dd8","#22344f")+line("M106 206L128 120","#b98a52",4)+p(star5(130,112,26),"#e3262d",'stroke="#ffd23f" stroke-width="3"')+kid(188,184,"#ff5a8a","#4a2244")+lantern(218,206)+drum+cake(130,272))];
+  // Hóa trang Halloween.
+  const hGround=p("M0 290V264Q90 246 180 266T320 260V290Z","#2a1a35");
+  art.halloween=[
+    big(hGround+line("M40 280V110M40 190L8 150M40 160l44-40","#14091c",12)+kid(132,166,"#6a2c91","#14091c")+p("M96 154h72l-20-8-10-62-22 58Z","#14091c")+p("M113 140h37l1 8h-40Z","#ff8a1f")+line("M160 200L196 244","#b98a52",5)+p("M190 236l30 18-14 20-26-28Z","#c9953a")+pumpkin(246,252,32)+pumpkin(70,264,20)),
+    big(hGround+p("M36 262v-100q34-44 68 0v100l-12-14-11 14-11-14-11 14-11-14Z","#f4f4ff")+c(58,162,6,"#222")+c(84,162,6,"#222")+c(70,184,8,"#222")+kid(176,172,"#ee7d1b","#2b1a12")+pumpkin(176,212,30)+pumpkin(262,250,34)+p("M226 70q14-16 24 0q8-8 14 0q6-8 14 0q10-16 24 0q-22-4-24 14q-14-10-28 0q-2-18-24-14Z","#14091c"))];
   return art[key];
 }
 
