@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="favicon.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229d">
+<link rel="stylesheet" href="style.css?v=20261229e">
 </head>
 <body>
 
@@ -23,16 +23,21 @@
       </div>
     </div>
 
+    <div class="admin-menu">
+      <button id="adminToggle" type="button" class="btn btn--ghost" aria-expanded="false">☰ Quản trị viên</button>
     <div class="topbar-actions">
       <button id="btnSettings" class="btn btn--ghost">⚙ Cấu hình</button>
       <button id="btnImportPlan" class="btn btn--accent">📅 Nhập KHSX</button>
       <button id="btnImport" class="btn btn--accent">⇪ Nhập lot (Excel/CSV)</button>
     </div>
+    </div>
   </header>
 
   <!-- ===== TIME CONTROL STRIP ===== -->
   <section class="timebar">
+    <div class="tb-left">
       <button id="btnLookup" class="btn btn--ghost">🔍 Tra cứu lot</button>
+    </div>
     <div class="clock-block">
       <div class="clock-row">
         <span class="clock-label">Giờ mô phỏng</span>
@@ -44,6 +49,8 @@
         <span id="tickDisplay" class="tick-count">Tick #0</span>
       </div>
     </div>
+    <div class="tb-right"></div>
+    <div class="sim-row">
     <div class="timebar-group">
       <button class="btn btn--icon" id="playPauseBtn" title="Chạy / Dừng mô phỏng">▶</button>
       <div class="speed-select">
@@ -71,6 +78,7 @@
       <input type="datetime-local" id="setTimeInput" step="1">
       <button class="btn btn--ghost" id="applyTimeBtn">Áp dụng</button>
       <button class="btn btn--ghost" id="resetSimBtn">↺ Reset mô phỏng</button>
+    </div>
     </div>
   </section>
 
@@ -360,7 +368,7 @@
       <h3 class="guide-part">🔧 Dành cho quản trị viên</h3>
       <h4 class="subhead">Trước khi sửa</h4>
       <ul class="guide-list">
-        <li>Bấm 🔒 Đăng nhập và chuyển về Thời gian thực.</li>
+        <li>Mở ☰ Quản trị viên, bấm 🔒 Đăng nhập rồi chuyển về Thời gian thực. Các nút quản lý đều nằm trong menu này.</li>
         <li>Chỉ mở một tab đăng nhập, tránh ghi đè lẫn nhau.</li>
       </ul>
       <h4 class="subhead">Nhập kế hoạch sản xuất (KHSX)</h4>
@@ -422,7 +430,7 @@
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="app.js?v=20261229d"></script>
+<script src="app.js?v=20261229e"></script>
 
 </body>
 </html>
