@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="favicon.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229c">
+<link rel="stylesheet" href="style.css?v=20261229d">
 </head>
 <body>
 
@@ -23,6 +23,16 @@
       </div>
     </div>
 
+    <div class="topbar-actions">
+      <button id="btnSettings" class="btn btn--ghost">⚙ Cấu hình</button>
+      <button id="btnImportPlan" class="btn btn--accent">📅 Nhập KHSX</button>
+      <button id="btnImport" class="btn btn--accent">⇪ Nhập lot (Excel/CSV)</button>
+    </div>
+  </header>
+
+  <!-- ===== TIME CONTROL STRIP ===== -->
+  <section class="timebar">
+      <button id="btnLookup" class="btn btn--ghost">🔍 Tra cứu lot</button>
     <div class="clock-block">
       <div class="clock-row">
         <span class="clock-label">Giờ mô phỏng</span>
@@ -34,17 +44,6 @@
         <span id="tickDisplay" class="tick-count">Tick #0</span>
       </div>
     </div>
-
-    <div class="topbar-actions">
-      <button id="btnLookup" class="btn btn--ghost">🔍 Tra cứu lot</button>
-      <button id="btnSettings" class="btn btn--ghost">⚙ Cấu hình</button>
-      <button id="btnImportPlan" class="btn btn--accent">📅 Nhập KHSX</button>
-      <button id="btnImport" class="btn btn--accent">⇪ Nhập lot (Excel/CSV)</button>
-    </div>
-  </header>
-
-  <!-- ===== TIME CONTROL STRIP ===== -->
-  <section class="timebar">
     <div class="timebar-group">
       <button class="btn btn--icon" id="playPauseBtn" title="Chạy / Dừng mô phỏng">▶</button>
       <div class="speed-select">
@@ -423,7 +422,7 @@
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="app.js?v=20261229c"></script>
+<script src="app.js?v=20261229d"></script>
 
 </body>
 </html>
