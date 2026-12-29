@@ -530,3 +530,23 @@ body.tv .theme-hero__mist, body.tv .theme-hero__front{ animation:none; }
 .lookup-card dl{ display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:8px 0 0; }
 .lookup-card dt{ color:var(--text-dim); }
 .lookup-card dd{ margin:0; font-family:var(--font-mono); }
+
+/* ---------- Bố cục 2 hàng: quản lý ở trên, xem chuyền ở dưới ---------- */
+.topbar{ flex-wrap:wrap; }
+.topbar-actions{ flex-wrap:wrap; justify-content:flex-end; margin-left:auto; }
+#guideBtn{ order:8; }
+#authBtn{ order:9; }
+.timebar{ gap:12px 16px; }
+#btnLookup{ order:1; }
+#tvBtn{ order:2; }
+.timebar .clock-block{ order:5; margin-left:auto; }
+.timebar .sim-part{ order:10; }
+body.sim-open .timebar::after, body.sim-on .timebar::after{ content:""; order:9; flex-basis:100%; }
+/* Chế độ TV vẫn giữ đồng hồ. */
+body.tv section.timebar{ display:flex; }
+body.tv section.timebar > :not(.clock-block){ display:none !important; }
+body.tv section.timebar::after{ display:none; }
+@media (max-width: 640px){
+  .topbar-actions{ margin-left:0; justify-content:flex-start; }
+  .timebar .clock-block{ margin-left:0; flex-basis:100%; align-items:flex-start; }
+}
