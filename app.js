@@ -6587,5 +6587,89 @@ if($("#planImportConfirmBtn")){
 
 }
 
+/* TRA CỨU LOT — chỉ đọc dữ liệu của app.js, không sửa gì. */
+(function(){
+  const clean = v => String(v || "").replace(/\s+/g,"").toUpperCase().replace(/^0+(?=.)/,"");
+
+  function when(tick){
+    const t = computeEntryTimeForTick(tick, getAnchor(state.config), state.config);
+    return t ? fmtDateTime(t) : "chưa có KHSX";
+  }
+  const range = (a,b) => a === b ? a : `${a} → ${b}`;
+
+  function lotInfo(lot){
+    const tick = state.currentTick;
+    const { capTrim, capChassis } = state.config;
+    const cap = capacity(state.config);
+    const used = getActiveConsumedMap();
+    const entered = getActiveEntryLog().slice(0, tick).filter(e => e.lotId === lot.id);
+
+    let out = 0;
+    const zones = { Trim:0, Chassis:0, Final:0 };
+    entered.forEach(e => {
+      const pos = tick - e.tick + 1;
+      if(pos > cap) out++;
+      else zones[pos <= capTrim ? "Trim" : pos <= capTrim + capChassis ? "Chassis" : "Final"]++;
+    });
+
+    // Xe chưa vào: đứng sau phần còn lại của các lot phía trước.
+    const left = l => Math.max(0, l.originalQty - (used[l.id] || 0));
+    const waiting = left(lot);
+    let ahead = 0;
+    for(const l of state.lots){
+      if(l.id === lot.id) break;
+      ahead += left(l);
+    }
+    const next = tick + ahead + 1;
+    const last = next + waiting - 1;
+
+    const rows = [];
+    const onLine = Object.entries(zones).filter(z => z[1]).map(z => `${z[0]} ${z[1]}`).join(" · ");
+    rows.push(["Tình trạng", `Đã ra ${out} · Trên chuyền ${entered.length - out}${onLine ? ` (${onLine})` : ""} · Chưa vào ${waiting}`]);
+
+    const first = entered[0], latest = entered[entered.length-1];
+    if(first){
+      rows.push([waiting ? "Bắt đầu vào" : "Vào chuyền",
+        waiting ? fmtDateTime(first.entryTime) : range(fmtDateTime(first.entryTime), fmtDateTime(latest.entryTime))]);
+    }
+    if(waiting){
+      rows.push([first ? "Xe còn lại vào" : "Dự kiến vào", range(when(next), when(last))]);
+      if(!first && ahead) rows.push(["Đang chờ", `${ahead} xe phía trước`]);
+    }
+    const exitFirst = first ? (first.exitTime ? fmtDateTime(first.exitTime) : when(first.tick + cap)) : when(next + cap);
+    const exitLast = waiting ? when(last + cap)
+      : latest ? (latest.exitTime ? fmtDateTime(latest.exitTime) : when(latest.tick + cap)) : exitFirst;
+    rows.push(["Ra Final", range(exitFirst, exitLast)]);
+    return rows;
+  }
+
+  function search(){
+    const q = clean($("#lookupInput").value);
+    const box = $("#lookupResult");
+    if(!q){ box.innerHTML = `<p class="hint">Nhập mã lot, ví dụ 1219.</p>`; return; }
+
+    // Mã trùng khít lên trước, sau đó đến mã có chứa chuỗi vừa gõ.
+    let found = state.lots.filter(l => clean(l.code) === q);
+    if(!found.length) found = state.lots.filter(l => clean(l.code).includes(q));
+    if(!found.length){ box.innerHTML = `<p class="hint">Không tìm thấy lot này.</p>`; return; }
+
+    const mode = state.timeMode === "simulation" ? "thời gian mô phỏng" : "thời gian thực";
+    box.innerHTML =
+      `<p class="hint">Tính theo ${mode}: ${fmtDateTime(state.simTime)}. Giờ tương lai là dự kiến.</p>` +
+      found.slice(0,8).map(lot => `<div class="lookup-card">
+        <b>${escapeHtml(lot.code)}</b> — ${escapeHtml(lot.model)} · ${escapeHtml(lot.spec)} · ${escapeHtml(lot.originalQty)} xe
+        <dl>${lotInfo(lot).map(([k,v]) => `<dt>${k}</dt><dd>${escapeHtml(v)}</dd>`).join("")}</dl>
+      </div>`).join("") +
+      (found.length > 8 ? `<p class="hint">Còn ${found.length-8} lot khác, hãy gõ mã đầy đủ hơn.</p>` : "");
+  }
+
+  $("#btnLookup").addEventListener("click", () => {
+    openModal("lookupModal");
+    search();
+    $("#lookupInput").focus();
+  });
+  $("#lookupInput").addEventListener("input", search);
+})();
+
 document.addEventListener("DOMContentLoaded", init);
 })();
