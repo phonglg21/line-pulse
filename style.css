@@ -531,22 +531,47 @@ body.tv .theme-hero__mist, body.tv .theme-hero__front{ animation:none; }
 .lookup-card dt{ color:var(--text-dim); }
 .lookup-card dd{ margin:0; font-family:var(--font-mono); }
 
-/* ---------- Bố cục 2 hàng: quản lý ở trên, xem chuyền ở dưới ---------- */
-.topbar{ flex-wrap:wrap; }
-.topbar-actions{ flex-wrap:wrap; justify-content:flex-end; margin-left:auto; }
+/* ---------- Menu quản trị viên ---------- */
+.topbar{ position:relative; z-index:40; }
+.admin-menu{ position:relative; margin-left:auto; }
+.admin-menu .topbar-actions{
+  display:none; position:absolute; right:0; top:calc(100% + 8px); width:250px; max-height:75vh; overflow-y:auto;
+  flex-direction:column; gap:6px; padding:10px; background:var(--bg-panel);
+  border:1px solid var(--hairline); border-radius:var(--radius-l); box-shadow:0 16px 40px rgba(0,0,0,.5);
+}
+.admin-menu.open .topbar-actions{ display:flex; }
+.admin-menu .topbar-actions > *{ width:100%; text-align:left; flex-shrink:0; }
+.admin-menu .topbar-actions > :disabled{ display:none; }
 #guideBtn{ order:8; }
 #authBtn{ order:9; }
-.timebar{ gap:12px 16px; }
-#btnLookup{ order:1; }
-#tvBtn{ order:2; }
-.timebar .clock-block{ order:5; margin-left:auto; }
-.timebar .sim-part{ order:10; }
-body.sim-open .timebar::after, body.sim-on .timebar::after{ content:""; order:9; flex-basis:100%; }
-/* Chế độ TV vẫn giữ đồng hồ. */
-body.tv section.timebar{ display:flex; }
+
+/* ---------- Hàng xem chuyền: trái | đồng hồ | phải ---------- */
+.timebar{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px 16px; }
+.tb-left{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.tb-right{ justify-self:end; }
+.sim-row{ grid-column:1 / -1; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px 24px; }
+body:not(.sim-open):not(.sim-on) .sim-row{ display:none; }
+
+/* ---------- Đồng hồ ---------- */
+.timebar .clock-block{
+  margin:0; align-items:center; gap:4px; padding:8px 28px 9px;
+  border:1px solid color-mix(in srgb, var(--accent, var(--chassis)) 45%, transparent);
+  border-radius:var(--radius-l);
+  background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.28));
+  box-shadow:0 0 22px color-mix(in srgb, var(--accent, var(--chassis)) 18%, transparent), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.timebar .clock-row{ display:grid; justify-items:center; gap:0; }
+.timebar .clock-label{ letter-spacing:.22em; }
+.timebar .clock-value{
+  font-size:40px; font-weight:700; line-height:1.15; letter-spacing:.06em; color:var(--accent, var(--chassis));
+  text-shadow:0 0 16px color-mix(in srgb, var(--accent, var(--chassis)) 55%, transparent);
+}
+.timebar .clock-date{ font-size:13px; }
+body.tv section.timebar{ display:flex; justify-content:center; }
 body.tv section.timebar > :not(.clock-block){ display:none !important; }
-body.tv section.timebar::after{ display:none; }
-@media (max-width: 640px){
-  .topbar-actions{ margin-left:0; justify-content:flex-start; }
-  .timebar .clock-block{ margin-left:0; flex-basis:100%; align-items:flex-start; }
+body.tv .timebar .clock-value{ font-size:72px; }
+@media (max-width: 760px){
+  .timebar{ grid-template-columns:1fr auto; }
+  .timebar .clock-block{ grid-column:1 / -1; grid-row:1; }
+  .timebar .clock-value{ font-size:34px; }
 }
