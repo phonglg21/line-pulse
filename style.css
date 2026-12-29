@@ -587,3 +587,17 @@ body.tv .timebar .clock-value{ font-size:72px; }
 }
 .date-box .clock-date{ font-size:16px; font-weight:600; color:var(--text-hi); white-space:nowrap; }
 body.tv .date-box .clock-date{ font-size:28px; }
+
+/* ---------- Tô nổi trạng thái lot: vàng = chưa vào, xanh lá = trên chuyền, xanh dương = đã ra ---------- */
+.chip--wait{ --chip:var(--warn); }
+.chip--run{ --chip:var(--good); }
+.chip--done{ --chip:var(--steel); }
+.lookup-card{ border-left-width:5px; }
+.lookup-card--wait{ border-left-color:var(--warn); }
+.lookup-card--run{ border-left-color:var(--good); }
+.lookup-card--done{ border-left-color:var(--steel); }
+.lookup-badge{ display:table; margin-bottom:8px; padding:3px 12px; border-radius:20px; font-weight:700; background:var(--chip); color:#10131a; }
+.lookup-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.chip{ padding:5px 10px; border-radius:var(--radius-m); border:1px solid var(--hairline); color:var(--text-dim); }
+.chip.is-on:not(.lookup-badge){ border-color:var(--chip); color:var(--text-hi); background:color-mix(in srgb, var(--chip) 22%, transparent); }
+.chip b{ font-family:var(--font-mono); font-size:16px; }
