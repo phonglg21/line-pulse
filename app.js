@@ -3446,78 +3446,71 @@ function daysToPlanMap(days){
 }
 
 
-async function fetchLatestPlanMonth(
-  month
-){
+async function fetchLatestPlanMonth(month){
 
-  const monthDate =
-    `${month}-01`;
-
-
-  const {
-    data,
-    error
-  } =
+  const { data:plans, error } =
     await supabaseClient
       .from("production_plans")
-      .select(
-        "id,plan_month,version,status,created_at,updated_at"
-      )
-      .eq(
-        "plan_month",
-        monthDate
-      )
-      .order(
-        "version",
-        {ascending:false}
-      )
-      .limit(1);
+      .select("id,plan_month,version,status,created_at,updated_at")
+      .eq("plan_month", `${month}-01`)
+      .order("version", {ascending:false});
 
+  if(error) throw error;
 
-  if(error)
-    throw error;
+  // Bỏ qua phiên bản trống (lưu bị đứt giữa chừng).
+  for(const plan of plans || []){
 
+    const { data:days, error:e2 } =
+      await supabaseClient
+        .from("production_plan_days")
+        .select("work_date,working_hours,planned_qty")
+        .eq("plan_id", plan.id)
+        .order("work_date", {ascending:true});
 
-  if(!data?.length)
-    return null;
+    if(e2) throw e2;
 
+    if(days?.length){
+      return { ...plan, days:daysToPlanMap(days) };
+    }
+  }
 
-  const plan =
-    data[0];
+  return null;
+}
 
-
-  const {
-    data:days,
-    error:e2
-  } =
+// Số phiên bản lớn nhất, tính cả phiên bản trống.
+async function maxPlanVersion(month){
+  const { data, error } =
     await supabaseClient
-      .from("production_plan_days")
-      .select(
-        "work_date,working_hours,planned_qty"
-      )
-      .eq(
-        "plan_id",
-        plan.id
-      )
-      .order(
-        "work_date",
-        {ascending:true}
-      );
+      .from("production_plans")
+      .select("version")
+      .eq("plan_month", `${month}-01`)
+      .order("version", {ascending:false})
+      .limit(1);
+  if(error) throw error;
+  return Number(data?.[0]?.version) || 0;
+}
 
-
-  if(e2)
-    throw e2;
-
-
-  return {
-
-    ...plan,
-
-    days:
-      daysToPlanMap(
-        days || []
-      )
-  };
+// Lưu lỗi: xoá phiên bản dở dang và trả bản cũ về trạng thái trước đó.
+// Trả về false nếu chính bước này cũng lỗi (ví dụ đang mất mạng).
+async function undoPlanSave(newId, previous){
+  try{
+    if(newId){
+      const { error } = await supabaseClient
+        .from("production_plans").delete().eq("id", newId);
+      if(error) throw error;
+    }
+    if(previous){
+      const { error } = await supabaseClient
+        .from("production_plans")
+        .update({ status:previous.status })
+        .eq("id", previous.id);
+      if(error) throw error;
+    }
+    return true;
+  }catch(e){
+    console.error("KHSX undo error:", e);
+    return false;
+  }
 }
 
 
@@ -3666,6 +3659,9 @@ async function saveProductionPlan(){
     fmtYMD(today);
 
 
+  // Ghi nhớ để hoàn tác nếu lưu dở dang.
+  let undo = null;
+
   try{
 
     $("#planImportConfirmBtn")
@@ -3759,9 +3755,7 @@ if(month === currentMonth){
 }
 
     const version =
-      previous
-        ? Number(previous.version)+1
-        : 1;
+      await maxPlanVersion(month) + 1;
 
 
     /*
@@ -3773,6 +3767,8 @@ if(month === currentMonth){
       khiến lần insert bản mới bị chặn bởi ràng buộc
       "chỉ 1 current / tháng" (production_plans_one_current_per_month_uq).
     */
+
+    undo = { newId:null, previous };
 
     const {
       error: archiveError
@@ -3829,6 +3825,8 @@ if(month === currentMonth){
     if(e1)
       throw e1;
 
+    undo.newId = plan.id;
+
 
     /*
       Lưu từng ngày
@@ -3871,6 +3869,9 @@ if(month === currentMonth){
       if(e2)
         throw e2;
     }
+
+    // Đã lưu đủ, không hoàn tác nữa.
+    undo = null;
 
 
     /*
@@ -3953,10 +3954,17 @@ if(month === currentMonth){
       e
     );
 
-    toast(
-      e.message ||
-      "Không thể lưu KHSX."
-    );
+    if(undo){
+      const restored = await undoPlanSave(undo.newId, undo.previous);
+      alert(
+        "Chưa lưu được KHSX: " + (e.message || "lỗi không rõ") +
+        (restored
+          ? "\n\nKế hoạch cũ được giữ nguyên. Hãy thử lại."
+          : "\n\nHãy kiểm tra mạng rồi nhập lại file.")
+      );
+    }else{
+      toast(e.message || "Không thể lưu KHSX.");
+    }
 
   }finally{
 
