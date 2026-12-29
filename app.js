@@ -6062,6 +6062,11 @@ function fillReplaceOptions(){
   Array.from(select.querySelectorAll("option[data-replace]")).forEach(o=>o.remove());
   select.value = "end";
   if(!canModifyQueue()) return;
+  const merge = document.createElement("option");
+  merge.value = "merge";
+  merge.dataset.replace = "1";
+  merge.textContent = "Cập nhật thứ tự theo file (giữ các lot còn lại)";
+  select.appendChild(merge);
   state.lots.forEach(lot=>{
     if(state.consumedMap[lot.id] > 0) return;
     const option = document.createElement("option");
@@ -6114,6 +6119,52 @@ function replaceFromLot(lotId, newLots){
   return fresh.length;
 }
 
+// File là đoạn thứ tự từ lot thay đổi trở đi. Đoạn này được đặt tại vị trí sớm nhất
+// mà các lot của nó đang đứng; lot trước đó và lot không có trong file giữ nguyên.
+function mergeSequence(newLots){
+  if(!canModifyQueue()){ toast("Chuyển về thời gian thực để sửa hàng đợi."); return false; }
+  const started = l => state.consumedMap[l.id] > 0;
+  const used = new Set();
+  const block = [];
+  const added = [], changed = [];
+  for(const n of newLots){
+    const old = state.lots.find(l => !used.has(l.id) && lotKey(l) === lotKey(n));
+    if(!old){ block.push(n); added.push(n); continue; }
+    used.add(old.id);
+    if(started(old)) continue;
+    if(old.originalQty !== n.originalQty){
+      changed.push(`${old.code}: ${old.originalQty} → ${n.originalQty}`);
+    }
+    block.push({ ...old, originalQty:n.originalQty });
+  }
+  const first = state.lots.findIndex(l => used.has(l.id) && !started(l));
+  if(first < 0){
+    toast("Không lot nào trong file đang chờ trong hàng đợi nên không xác định được vị trí.");
+    return false;
+  }
+  const head = state.lots.filter((l,i)=> started(l) || (i < first && !used.has(l.id)));
+  const rest = state.lots.filter((l,i)=> !started(l) && i > first && !used.has(l.id));
+  const result = head.concat(block, rest);
+  const same = result.length === state.lots.length &&
+    result.every((l,i)=> l.id === state.lots[i].id);
+  if(same && !changed.length){
+    toast("Thứ tự trong file giống hiện tại, không thay đổi gì.");
+    return false;
+  }
+  const list = items => items.slice(0,10).join(", ") + (items.length>10 ? "…" : "");
+  const prev = head[head.length-1];
+  let message = (prev ? `Giữ nguyên đến lot ${prev.code}.\n\n` : "") +
+    `Tiếp theo là ${block.length} lot theo file:\n` +
+    list(block.map(l=>l.code)) +
+    `\n\nSau đó là ${rest.length} lot còn lại, giữ thứ tự cũ` +
+    (rest.length ? `, bắt đầu từ ${rest[0].code}.` : ".");
+  if(added.length) message += `\n\nThêm mới: ${list(added.map(l=>`${l.code} ${l.model}`))}`;
+  if(changed.length) message += `\n\nĐổi số lượng: ${list(changed)}`;
+  if(!confirm(message)) return false;
+  state.lots = result;
+  return block.length;
+}
+
 function confirmImport(){
   const orientation = $("#orientationSelect").value;
   const rows = importCtx.rawRows;
@@ -6154,7 +6205,10 @@ function confirmImport(){
 
   const pos = $("#insertPosSelect").value;
   let added;
-  if(pos.startsWith("replace:")){
+  if(pos === "merge"){
+    added = mergeSequence(newLots);
+    if(!added) return;
+  }else if(pos.startsWith("replace:")){
     added = replaceFromLot(Number(pos.slice(8)), newLots);
     if(!added) return;
   }else{
@@ -6165,7 +6219,7 @@ function confirmImport(){
     else state.lots.push(...fresh);
     added = fresh.length;
   }
-  toast(`Đã nhập ${added} lot vào hàng đợi.`);
+  toast(pos === "merge" ? `Đã cập nhật thứ tự ${added} lot.` : `Đã nhập ${added} lot vào hàng đợi.`);
   closeModal("importModal");
   resetImportUI();
   renderAll(); saveState();
