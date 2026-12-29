@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="favicon.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261227b">
+<link rel="stylesheet" href="style.css?v=20261229a">
 </head>
 <body>
 
@@ -270,7 +270,7 @@
     </div>
     <div class="modal-body">
       <div class="import-step">
-        <p class="hint">Chọn file KHSX Excel. LINE PULSE chỉ đọc dòng ngày và dòng <b>Working Hours</b>; LOT / Model / Spec trong file này sẽ được bỏ qua.</p>
+        <p class="hint">Chọn file KHSX Excel. LINE PULSE chỉ đọc dòng ngày, dòng <b>Working Hours</b> và dòng <b>sản lượng</b>; LOT / Model / Spec trong file này sẽ được bỏ qua.</p>
         <div class="import-row">
           <input type="file" id="planFileInput" accept=".xlsx,.xls">
         </div>
@@ -289,7 +289,7 @@
           </div>
           <div class="form-field">
             <label>Cách tính</label>
-            <input type="text" value="Working Hours × UPH" disabled>
+            <input type="text" value="Theo sản lượng trong file" disabled>
           </div>
         </div>
         <p class="hint">Các ngày trước hôm nay của tháng hiện tại sẽ được giữ theo version cũ; từ hôm nay trở đi sẽ lấy KHSX mới. Nếu nhập KHSX tháng tương lai, toàn bộ tháng sẽ được lưu.</p>
@@ -332,6 +332,70 @@
   </div>
 </div>
 
+<!-- ===== GUIDE MODAL ===== -->
+<div class="modal-overlay" id="guideModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Hướng dẫn sử dụng</h3>
+      <button class="modal-close" data-close="guideModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <h3 class="guide-part">👀 Dành cho người xem</h3>
+      <h4 class="subhead">Xem chuyền đang chạy</h4>
+      <ul class="guide-list">
+        <li>Sơ đồ chuyền cho biết mỗi xe đang ở đâu: Trim, Chassis hay Final. Cùng màu là cùng một lot.</li>
+        <li>Cột bên phải: xe đang vào, số xe dự kiến vào và ra trong hôm nay, xe đã hoàn thành.</li>
+        <li>Nhật ký sản xuất: giờ vào và giờ dự kiến ra của từng xe.</li>
+      </ul>
+      <h4 class="subhead">Xem trước ngày khác (Mô phỏng)</h4>
+      <ul class="guide-list">
+        <li>1. Ở ô chế độ thời gian, chọn Mô phỏng.</li>
+        <li>2. Bấm ⏱ Mô phỏng ▾, chọn ngày giờ rồi bấm Áp dụng. Có thể dùng ▶, tốc độ và các nút tua.</li>
+        <li>3. Xem xong, chọn lại Thời gian thực. Mô phỏng không làm thay đổi dữ liệu thật.</li>
+      </ul>
+      <h3 class="guide-part">🔧 Dành cho quản trị viên</h3>
+      <h4 class="subhead">Trước khi sửa</h4>
+      <ul class="guide-list">
+        <li>Bấm 🔒 Đăng nhập và chuyển về Thời gian thực.</li>
+        <li>Chỉ mở một tab đăng nhập, tránh ghi đè lẫn nhau.</li>
+      </ul>
+      <h4 class="subhead">Nhập kế hoạch sản xuất (KHSX)</h4>
+      <ul class="guide-list">
+        <li>1. Bấm 📅 Nhập KHSX và chọn file Excel.</li>
+        <li>2. Xem bảng xem trước: đúng tháng, đúng năm, ngày làm việc phải có Kế hoạch khác 0.</li>
+        <li>3. Bấm Lưu &amp; áp dụng KHSX. Nhớ nhập tháng sau trước khi hết tháng.</li>
+      </ul>
+      <h4 class="subhead">Nhập thứ tự sản xuất (TTSX)</h4>
+      <ul class="guide-list">
+        <li>Bấm ⇪ Nhập lot (Excel/CSV), chọn file, chọn đúng cột (hoặc hàng), rồi chọn Vị trí chèn:</li>
+        <li>• Cuối hàng đợi: thêm kế hoạch mới.</li>
+        <li>• Đầu hàng đợi (ưu tiên ngay): lot cần chen vào trước.</li>
+        <li>• Cập nhật thứ tự theo file: chỉ đổi một đoạn ở giữa, ví dụ tháng 12 thay đổi khi đã nhập tháng 1. File ghi từ lot bắt đầu thay đổi đến hết đoạn đó. Phần trước và sau giữ nguyên.</li>
+        <li>• Thay thế từ lot…: XOÁ mọi lot chưa vào chuyền từ vị trí đó trở đi, rồi thêm lot trong file.</li>
+        <li>Luôn đọc kỹ hộp xác nhận trước khi bấm OK. Lot bị huỷ khỏi kế hoạch cần xoá bằng nút ✕.</li>
+      </ul>
+      <h4 class="subhead">Sửa hàng đợi lot</h4>
+      <ul class="guide-list">
+        <li>Đổi thứ tự: kéo thả ☰ (lot chưa vào hết).</li>
+        <li>Đổi số lượng: sửa Tổng SL rồi nhấn Enter.</li>
+        <li>Thêm lẻ: bấm + Thêm lot / bù xe. Chèn đầu hàng đợi sẽ chen ngang lot đang chạy.</li>
+        <li>Lot đã xong được ẩn, bấm Lot đã vào hết để xem.</li>
+      </ul>
+      <h4 class="subhead">Sản lượng thực tế</h4>
+      <ul class="guide-list">
+        <li>Khi đã chốt số xe trong ngày: bấm ✎ Sản lượng thực tế, chọn ngày, nhập số xe, Áp dụng.</li>
+        <li>Muốn huỷ điều chỉnh: bấm Về đúng KHSX.</li>
+      </ul>
+      <h4 class="subhead">Cấu hình và giờ làm việc</h4>
+      <ul class="guide-list">
+        <li>⚙ Cấu hình: sức chứa, ca làm, giờ nghỉ, ngày nghỉ. Lưu xong nhấn F5.</li>
+        <li>Không ngày nào chạy quá 19:00. Ngày 10,5h chạy từ 07:00 đến 19:00.</li>
+        <li>Ngày nghỉ hoặc ngày không có KHSX thì không có xe vào chuyền.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -341,6 +405,6 @@
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="app.js?v=20261227b"></script>
+<script src="app.js?v=20261229a"></script>
 </body>
 </html>
