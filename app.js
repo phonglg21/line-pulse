@@ -4207,11 +4207,6 @@ function ensureDashboardUI(){
   row.dataset.ready = "1";
   main.parentNode.insertBefore(row, main);
 
-  const setTv = on => {
-    document.body.classList.toggle("tv", on);
-    if(on) document.documentElement.requestFullscreen?.().catch(()=>{});
-    else if(document.fullscreenElement) document.exitFullscreen();
-  };
   const addButton = (id, text, parent, onClick) => {
     const b = document.createElement("button");
     b.id = id; b.type = "button"; b.className = "btn btn--ghost"; b.textContent = text;
@@ -4225,11 +4220,15 @@ function ensureDashboardUI(){
   parts.forEach(el => el && el.classList && el.classList.add("sim-part"));
   addButton("simBtn", "⏱ Mô phỏng ▾", $(".tb-left"), ()=>document.body.classList.toggle("sim-open"));
 
-  addButton("tvBtn", "🖥 Chế độ TV", $(".tb-right"), ()=>setTv(true));
-  addButton("tvExit", "✕ Thoát TV", document.body, ()=>setTv(false));
-  // Nhấn Esc thoát toàn màn hình thì thoát luôn chế độ TV.
+  // Toàn màn hình như F11, giữ nguyên giao diện.
+  addButton("tvBtn", "⛶ Toàn màn hình", $(".tb-right"), ()=>{
+    const root = document.documentElement;
+    if(document.fullscreenElement) document.exitFullscreen();
+    else if(root.requestFullscreen) root.requestFullscreen().catch(()=>toast("Không bật được toàn màn hình."));
+    else toast("Trình duyệt này không hỗ trợ toàn màn hình.");
+  });
   document.addEventListener("fullscreenchange", ()=>{
-    if(!document.fullscreenElement) document.body.classList.remove("tv");
+    $("#tvBtn").textContent = document.fullscreenElement ? "✕ Thoát toàn màn hình" : "⛶ Toàn màn hình";
   });
 }
 
