@@ -523,3 +523,10 @@ body.tv .theme-hero__mist, body.tv .theme-hero__front{ animation:none; }
 .guide-part:first-child{ margin-top:0; }
 .guide-list{ margin:0; padding:0; list-style:none; color:var(--text-mid); line-height:1.6; }
 .guide-list li{ margin-bottom:4px; }
+
+/* ---------- Tra cứu lot ---------- */
+#lookupInput{ width:100%; font-size:18px; padding:10px 12px; font-family:var(--font-mono); background:var(--bg-raised); color:var(--text-hi); border:1px solid var(--hairline); border-radius:var(--radius-m); }
+.lookup-card{ border:1px solid var(--hairline); border-radius:var(--radius-m); padding:12px; margin-top:10px; }
+.lookup-card dl{ display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:8px 0 0; }
+.lookup-card dt{ color:var(--text-dim); }
+.lookup-card dd{ margin:0; font-family:var(--font-mono); }
