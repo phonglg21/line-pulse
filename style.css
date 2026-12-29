@@ -554,7 +554,7 @@ body:not(.sim-open):not(.sim-on) .sim-row{ display:none; }
 
 /* ---------- Đồng hồ ---------- */
 .timebar .clock-block{
-  margin:0; align-items:center; gap:4px; padding:8px 28px 9px;
+  margin:0; align-items:center; gap:2px; padding:5px 20px 6px;
   border:1px solid color-mix(in srgb, var(--accent, var(--chassis)) 45%, transparent);
   border-radius:var(--radius-l);
   background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.28));
@@ -563,7 +563,7 @@ body:not(.sim-open):not(.sim-on) .sim-row{ display:none; }
 .timebar .clock-row{ display:grid; justify-items:center; gap:0; }
 .timebar .clock-label{ letter-spacing:.22em; }
 .timebar .clock-value{
-  font-size:40px; font-weight:700; line-height:1.15; letter-spacing:.06em; color:var(--accent, var(--chassis));
+  font-size:32px; font-weight:700; line-height:1.15; letter-spacing:.06em; color:var(--accent, var(--chassis));
   text-shadow:0 0 16px color-mix(in srgb, var(--accent, var(--chassis)) 55%, transparent);
 }
 .timebar .clock-date{ font-size:13px; }
@@ -573,5 +573,6 @@ body.tv .timebar .clock-value{ font-size:72px; }
 @media (max-width: 760px){
   .timebar{ grid-template-columns:1fr auto; }
   .timebar .clock-block{ grid-column:1 / -1; grid-row:1; }
-  .timebar .clock-value{ font-size:34px; }
+  .timebar .clock-value{ font-size:28px; }
 }
+#tickDisplay{ display:none; }
