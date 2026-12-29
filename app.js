@@ -4223,9 +4223,9 @@ function ensureDashboardUI(){
     document.querySelector("[data-jump]")?.closest(".timebar-group"),
     $("#setTimeInput")?.closest(".timebar-group")];
   parts.forEach(el => el && el.classList && el.classList.add("sim-part"));
-  addButton("simBtn", "⏱ Mô phỏng ▾", timebar, ()=>document.body.classList.toggle("sim-open"));
+  addButton("simBtn", "⏱ Mô phỏng ▾", $(".tb-left"), ()=>document.body.classList.toggle("sim-open"));
 
-  addButton("tvBtn", "🖥 Chế độ TV", timebar, ()=>setTv(true));
+  addButton("tvBtn", "🖥 Chế độ TV", $(".tb-right"), ()=>setTv(true));
   addButton("tvExit", "✕ Thoát TV", document.body, ()=>setTv(false));
   // Nhấn Esc thoát toàn màn hình thì thoát luôn chế độ TV.
   document.addEventListener("fullscreenchange", ()=>{
@@ -5709,10 +5709,7 @@ function ensureTimeModeUI(){
     Chèn vào đầu timebar.
   */
 
-  timebar.insertBefore(
-    group,
-    timebar.firstChild
-  );
+  $(".tb-left").prepend(group);
 
 
   $("#timeModeSelect").value =
@@ -6669,6 +6666,21 @@ if($("#planImportConfirmBtn")){
     $("#lookupInput").focus();
   });
   $("#lookupInput").addEventListener("input", search);
+})();
+
+/* MENU QUẢN TRỊ VIÊN */
+(function(){
+  const menu = $(".admin-menu"), toggle = $("#adminToggle");
+  const set = open => {
+    menu.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+  toggle.addEventListener("click", () => set(!menu.classList.contains("open")));
+  // Chọn một nút hoặc bấm ra ngoài thì đóng menu.
+  document.addEventListener("click", e => {
+    if(!menu.contains(e.target) || e.target.closest(".topbar-actions button")) set(false);
+  });
+  document.addEventListener("keydown", e => { if(e.key === "Escape") set(false); });
 })();
 
 document.addEventListener("DOMContentLoaded", init);
