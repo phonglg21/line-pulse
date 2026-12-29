@@ -517,3 +517,9 @@ body.tv .theme-hero__mist, body.tv .theme-hero__front{ animation:none; }
   #themeFx, .theme-hero__fx{ display:none; }
   .theme-hero__img, .theme-hero__title, .theme-hero__lion, .theme-hero__mist, .theme-hero__front{ animation:none; }
 }
+
+/* ---------- Hướng dẫn sử dụng ---------- */
+.guide-part{ margin:22px 0 4px; padding-bottom:6px; border-bottom:2px solid var(--hairline); font-size:16px; color:var(--text-hi); }
+.guide-part:first-child{ margin-top:0; }
+.guide-list{ margin:0; padding:0; list-style:none; color:var(--text-mid); line-height:1.6; }
+.guide-list li{ margin-bottom:4px; }
