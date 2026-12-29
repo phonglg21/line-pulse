@@ -568,11 +568,22 @@ body:not(.sim-open):not(.sim-on) .sim-row{ display:none; }
 }
 .timebar .clock-date{ font-size:13px; }
 body.tv section.timebar{ display:flex; justify-content:center; }
-body.tv section.timebar > :not(.clock-block){ display:none !important; }
+body.tv section.timebar > :not(.clock-area){ display:none !important; }
 body.tv .timebar .clock-value{ font-size:72px; }
 @media (max-width: 760px){
   .timebar{ grid-template-columns:1fr auto; }
-  .timebar .clock-block{ grid-column:1 / -1; grid-row:1; }
+  .clock-area{ grid-column:1 / -1; grid-row:1; justify-content:center; flex-wrap:wrap; }
   .timebar .clock-value{ font-size:28px; }
 }
 #tickDisplay{ display:none; }
+
+/* ---------- Ô ngày tháng, đứng cạnh ô đồng hồ ---------- */
+.clock-area{ display:flex; align-items:stretch; gap:10px; }
+.date-box{
+  display:flex; align-items:center; justify-content:center; padding:5px 18px;
+  border:1px solid color-mix(in srgb, var(--accent, var(--chassis)) 45%, transparent);
+  border-radius:var(--radius-l);
+  background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.28));
+}
+.date-box .clock-date{ font-size:16px; font-weight:600; color:var(--text-hi); white-space:nowrap; }
+body.tv .date-box .clock-date{ font-size:28px; }
