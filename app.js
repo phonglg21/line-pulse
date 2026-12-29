@@ -2897,16 +2897,6 @@ function detectPlanMonth(
       .flat()
       .join(" ");
 
-  const yearMatch =
-    title.match(
-      /\b(20\d{2})\b/
-    );
-
-  const year =
-    yearMatch
-      ? Number(yearMatch[1])
-      : new Date().getFullYear();
-
   const month =
     monthNumberFromText(title) ||
     monthNumberFromText(sheetName);
@@ -2916,6 +2906,31 @@ function detectPlanMonth(
     throw new Error(
       "Không xác định được tháng trong file KHSX."
     );
+  }
+
+  // Chỉ tin năm viết LIỀN tên tháng (vd "January 2027"),
+  // không lấy năm của ngày lập/ngày sửa nằm chỗ khác.
+  const name =
+    ["january","february","march","april","may","june","july",
+     "august","september","october","november","december"][month-1];
+
+  const near =
+    new RegExp(`\\b${name}\\b[\\s,.\\-_/']*(20\\d{2})\\b|\\b(20\\d{2})[\\s,.\\-_/]*${name}\\b`, "i");
+
+  const found =
+    title.match(near) ||
+    String(sheetName || "").match(near);
+
+  let year;
+
+  if(found){
+    year = Number(found[1] || found[2]);
+  }else{
+    // Không ghi năm: lấy năm đưa tháng này về gần hôm nay nhất
+    // (tháng 1 nhập vào tháng 12/2026 -> 2027).
+    const now = new Date();
+    const diff = month - (now.getMonth()+1);
+    year = now.getFullYear() + (diff < -6 ? 1 : diff > 6 ? -1 : 0);
   }
 
   return (
