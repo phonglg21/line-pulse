@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="favicon.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229a">
+<link rel="stylesheet" href="style.css?v=20261229c">
 </head>
 <body>
 
@@ -36,6 +36,7 @@
     </div>
 
     <div class="topbar-actions">
+      <button id="btnLookup" class="btn btn--ghost">🔍 Tra cứu lot</button>
       <button id="btnSettings" class="btn btn--ghost">⚙ Cấu hình</button>
       <button id="btnImportPlan" class="btn btn--accent">📅 Nhập KHSX</button>
       <button id="btnImport" class="btn btn--accent">⇪ Nhập lot (Excel/CSV)</button>
@@ -347,6 +348,10 @@
         <li>Cột bên phải: xe đang vào, số xe dự kiến vào và ra trong hôm nay, xe đã hoàn thành.</li>
         <li>Nhật ký sản xuất: giờ vào và giờ dự kiến ra của từng xe.</li>
       </ul>
+      <h4 class="subhead">Tìm một lot</h4>
+      <ul class="guide-list">
+        <li>Bấm 🔍 Tra cứu lot và gõ mã lot để biết lot đang ở đâu, bao giờ vào và ra.</li>
+      </ul>
       <h4 class="subhead">Xem trước ngày khác (Mô phỏng)</h4>
       <ul class="guide-list">
         <li>1. Ở ô chế độ thời gian, chọn Mô phỏng.</li>
@@ -396,6 +401,19 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="lookupModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Tra cứu lot</h3>
+      <button class="modal-close" data-close="lookupModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="search" id="lookupInput" placeholder="Nhập mã lot..." autocomplete="off">
+      <div id="lookupResult"></div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -405,6 +423,7 @@
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="app.js?v=20261229b"></script>
+<script src="app.js?v=20261229c"></script>
+
 </body>
 </html>
