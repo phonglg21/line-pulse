@@ -6622,7 +6622,6 @@ if($("#planImportConfirmBtn")){
 
     const rows = [];
     const onLine = Object.entries(zones).filter(z => z[1]).map(z => `${z[0]} ${z[1]}`).join(" · ");
-    rows.push(["Tình trạng", `Đã ra ${out} · Trên chuyền ${entered.length - out}${onLine ? ` (${onLine})` : ""} · Chưa vào ${waiting}`]);
 
     const first = entered[0], latest = entered[entered.length-1];
     if(first){
@@ -6637,7 +6636,17 @@ if($("#planImportConfirmBtn")){
     const exitLast = waiting ? when(last + cap)
       : latest ? (latest.exitTime ? fmtDateTime(latest.exitTime) : when(latest.tick + cap)) : exitFirst;
     rows.push(["Ra Final", range(exitFirst, exitLast)]);
-    return rows;
+    // Trạng thái chung của lot và 3 ô số xe để tô nổi.
+    const on = entered.length - out;
+    const [status, label] =
+      !entered.length ? ["wait","Chưa vào chuyền"] :
+      waiting ? ["run","Đang vào chuyền"] :
+      on ? ["run","Đang trên chuyền"] : ["done","Đã ra hết"];
+    const chips = [["wait","Chưa vào",waiting,""], ["run","Trên chuyền",on,onLine], ["done","Đã ra",out,""]]
+      .map(([k,t,n,note]) =>
+        `<span class="chip chip--${k}${n ? " is-on" : ""}">${t} <b>${n}</b>${note ? ` <small>${note}</small>` : ""}</span>`
+      ).join("");
+    return { rows, status, label, chips };
   }
 
   function search(){
@@ -6653,10 +6662,15 @@ if($("#planImportConfirmBtn")){
     const mode = state.timeMode === "simulation" ? "thời gian mô phỏng" : "thời gian thực";
     box.innerHTML =
       `<p class="hint">Tính theo ${mode}: ${fmtDateTime(state.simTime)}. Giờ tương lai là dự kiến.</p>` +
-      found.slice(0,8).map(lot => `<div class="lookup-card">
+      found.slice(0,8).map(lot => {
+        const info = lotInfo(lot);
+        return `<div class="lookup-card lookup-card--${info.status}">
+        <span class="lookup-badge chip--${info.status} is-on">${info.label}</span>
         <b>${escapeHtml(lot.code)}</b> — ${escapeHtml(lot.model)} · ${escapeHtml(lot.spec)} · ${escapeHtml(lot.originalQty)} xe
-        <dl>${lotInfo(lot).map(([k,v]) => `<dt>${k}</dt><dd>${escapeHtml(v)}</dd>`).join("")}</dl>
-      </div>`).join("") +
+        <div class="lookup-chips">${info.chips}</div>
+        <dl>${info.rows.map(([k,v]) => `<dt>${k}</dt><dd>${escapeHtml(v)}</dd>`).join("")}</dl>
+      </div>`;
+      }).join("") +
       (found.length > 8 ? `<p class="hint">Còn ${found.length-8} lot khác, hãy gõ mã đầy đủ hơn.</p>` : "");
   }
 
