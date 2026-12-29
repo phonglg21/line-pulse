@@ -435,7 +435,7 @@ function ensureLoginUI(){
   btn.className = "btn btn--ghost";
   btn.type = "button";
   btn.textContent = canEdit ? "Đăng xuất (admin)" : "🔒 Đăng nhập";
-  timebar.appendChild(btn);
+  document.querySelector(".topbar-actions").appendChild(btn);
 
   if(canEdit){
     btn.addEventListener("click", ()=>window.LP.logout());
@@ -4268,7 +4268,7 @@ function ensureNoticeUI(){
     renderNotice();
     saveState();
   });
-  timebar.appendChild(btn);
+  document.querySelector(".topbar-actions").appendChild(btn);
 }
 
 // Chủ đề theo dịp. Ngày dạng "MM-DD".
@@ -4807,7 +4807,7 @@ function ensureThemeUI(){
     renderTheme();
     saveState();
   });
-  timebar.appendChild(select);
+  document.querySelector(".topbar-actions").appendChild(select);
 }
 
 function renderKpis(projected, now){
@@ -5068,7 +5068,7 @@ function ensureActualUI(){
   btn.className = "btn btn--ghost";
   btn.dataset.ready = "1";
   btn.textContent = "✎ Sản lượng thực tế";
-  timebar.appendChild(btn);
+  document.querySelector(".topbar-actions").appendChild(btn);
 
   const box = document.createElement("dialog");
   box.innerHTML = `
@@ -5132,7 +5132,7 @@ function ensureGuideUI(){
   btn.dataset.ready = "1";
   btn.textContent = "❓ Hướng dẫn";
   btn.addEventListener("click", ()=>openModal("guideModal"));
-  timebar.appendChild(btn);
+  document.querySelector(".topbar-actions").appendChild(btn);
 }
 
 let showDoneLots = false;
