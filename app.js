@@ -3062,6 +3062,27 @@ function findPlannedQtyRow(rows, dayRow, hoursRow){
 
   return null;
 }
+// File xuất từ phần mềm khác có thể chỉ có công thức SUM mà không
+// lưu sẵn kết quả: tự cộng lại, nếu không sản lượng sẽ thành 0.
+function sumFormulaValue(ws, addr){
+  const f = ws[addr]?.f;
+  const m = f && /^SUM\(([A-Z0-9$:,]+)\)$/i.exec(f);
+  if(!m) return null;
+  let total = 0;
+  for(const part of m[1].split(",")){
+    const range = XLSX.utils.decode_range(part.replace(/\$/g,""));
+    for(let r=range.s.r; r<=range.e.r; r++){
+      for(let c=range.s.c; c<=range.e.c; c++){
+        const a = XLSX.utils.encode_cell({r,c});
+        const v = ws[a]?.v;
+        if(typeof v === "number") total += v;
+        else if(ws[a]?.f) total += sumFormulaValue(ws, a) || 0;
+      }
+    }
+  }
+  return total;
+}
+
 function parseProductionPlanSheet(
   sheetName
 ){
@@ -3159,8 +3180,18 @@ let plannedQty = 0;
 
 if(qtyRow !== null){
 
-  const rawQty =
+  const qtyAddr = (() => {
+    const o = XLSX.utils.decode_range(ws["!ref"]).s;
+    return XLSX.utils.encode_cell({r:o.r+qtyRow, c:o.c+c});
+  })();
+
+  let rawQty =
     rows[qtyRow]?.[c];
+
+  // Ô công thức chưa có kết quả được đọc là ô rỗng (t = "z").
+  if(ws[qtyAddr]?.f && (ws[qtyAddr].t === "z" || rawQty === "")){
+    rawQty = sumFormulaValue(ws, qtyAddr);
+  }
 
   plannedQty =
     rawQty === "" ||
@@ -3320,7 +3351,7 @@ function handleProductionPlanFile(file){
           new Uint8Array(
             e.target.result
           ),
-          {type:"array"}
+          {type:"array", sheetStubs:true}
         );
 
 
@@ -3614,6 +3645,16 @@ async function saveProductionPlan(){
 
   const month =
     planImportCtx.planMonth;
+
+  const noQty =
+    planImportCtx.parsedDays
+      .filter(d => d.working_hours > 0 && !(d.planned_qty > 0));
+
+  if(noQty.length && !confirm(
+    `${noQty.length} ngày có giờ làm nhưng sản lượng = 0, chuyền sẽ đứng im vào các ngày đó. Vẫn lưu?`
+  )){
+    return;
+  }
 
   const today =
     new Date();
